@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
 import svgPaths from "../imports/svg-560kq5y0gs";
 import imgLandingPageFeaturedJobsDesktop1 from "@/assets/imgLandingPageFeaturedJobsDesktop1.png";
 import imgLandingPageFeaturedJobsDesktop2 from "@/assets/imgLandingPageFeaturedJobsDesktop2.png";
@@ -294,7 +295,10 @@ export function FeaturedJobs() {
             <span className="leading-[1.1] text-[#26a4ff]">jobs</span>
           </p>
 
-          <button className="flex gap-4 items-center justify-end shrink-0">
+          <Link
+            href="/jobs"
+            className="flex gap-4 items-center justify-end shrink-0 hover:opacity-80"
+          >
             <span className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[#4640de] text-[16px] text-center whitespace-nowrap">
               Show all jobs
             </span>
@@ -330,7 +334,7 @@ export function FeaturedJobs() {
                 </svg>
               </div>
             </div>
-          </button>
+          </Link>
         </div>
 
         {/* Job list: 2 rows × 4 cols */}
@@ -359,7 +363,10 @@ export function FeaturedJobs() {
           >
             Featured <span className="text-[#26a4ff]">jobs</span>
           </p>
-          <button className="flex items-center gap-2 font-['Epilogue',sans-serif] font-semibold text-[#4640de] text-[14px]">
+          <Link
+            href="/jobs"
+            className="flex items-center gap-2 font-['Epilogue',sans-serif] font-semibold text-[#4640de] text-[14px] hover:opacity-80"
+          >
             Show all jobs
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
               <path
@@ -370,7 +377,7 @@ export function FeaturedJobs() {
                 strokeLinejoin="round"
               />
             </svg>
-          </button>
+          </Link>
         </div>
 
         <div className="flex flex-col gap-4">

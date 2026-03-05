@@ -1,3 +1,4 @@
+import Link from "next/link";
 import svgPaths from "../imports/svg-rxuz1d5mj8";
 
 export function Header() {
@@ -6,7 +7,7 @@ export function Header() {
       <div className="mx-auto px-4 lg:px-[124px] flex items-center justify-between h-[78px] max-w-[1440px]">
         {/* Logo + Nav */}
         <div className="flex items-center">
-          <div className="flex items-center gap-2 mr-12">
+          <Link href="/" className="flex items-center gap-2 mr-12">
             <div className="relative size-[32px]">
               <svg
                 className="absolute block size-full"
@@ -76,22 +77,22 @@ export function Header() {
             <span className="font-['Red_Hat_Display',sans-serif] font-bold text-[#25324b] text-[24px] tracking-[-0.24px]">
               QuickHire
             </span>
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-4">
-            <a
-              href="#"
+            <Link
+              href="/jobs"
               className="font-['Epilogue',sans-serif] font-medium text-[#515b6f] text-[16px] hover:text-[#25324b] py-6"
             >
               Find Jobs
-            </a>
-            <a
-              href="#"
+            </Link>
+            <Link
+              href="/"
               className="font-['Epilogue',sans-serif] font-medium text-[#515b6f] text-[16px] hover:text-[#25324b] py-6"
             >
               Browse Companies
-            </a>
+            </Link>
           </nav>
         </div>
 

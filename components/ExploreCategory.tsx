@@ -1,3 +1,4 @@
+import Link from "next/link";
 import svgPaths from "../imports/svg-mwr8aa0ddi";
 
 function ArrowIcon({ color = "#25324B" }: { color?: string }) {
@@ -475,12 +476,15 @@ export function ExploreCategory() {
             <span>Explore by </span>
             <span className="text-[#26a4ff]">category</span>
           </p>
-          <div className="hidden lg:flex gap-[16px] items-center justify-end cursor-pointer hover:opacity-80">
+          <Link
+            href="/jobs"
+            className="hidden lg:flex gap-[16px] items-center justify-end hover:opacity-80"
+          >
             <p className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[#4640de] text-[16px] text-center whitespace-nowrap">
               Show all jobs
             </p>
             <ArrowIcon color="#4640DE" />
-          </div>
+          </Link>
         </div>
 
         {/* Desktop Grid */}

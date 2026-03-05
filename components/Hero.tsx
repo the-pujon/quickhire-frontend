@@ -1,9 +1,27 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import svgPaths from "../imports/svg-b86bz7vb55";
 // const imgHeader1Desktop = "";
 import imgHeader1Desktop from "@/assets/imgHeader1Desktop.png";
 
 export function Hero() {
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const handleSearch = () => {
+    const query = searchTerm.trim();
+    router.push(
+      query ? `/jobs?searchTerm=${encodeURIComponent(query)}` : "/jobs",
+    );
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") handleSearch();
+  };
+
   return (
     <section className="relative w-full bg-[#f8f8fd] overflow-hidden lg:h-[794px]">
       {/* Desktop Pattern Background */}
@@ -46,7 +64,7 @@ export function Hero() {
       </div>
 
       {/* Person Image - Desktop */}
-      <div className="hidden lg:block absolute right-[calc(50%-692px)] top-[87px] h-[707px] w-[501px]">
+      <div className="hidden lg:block absolute right-[calc(50%-592px)] top-[87px] h-[707px] w-[501px]">
         <Image
           alt="Professional person"
           className="absolute inset-0 max-w-none object-cover size-full"
@@ -142,6 +160,9 @@ export function Hero() {
                       type="text"
                       placeholder="Job title or keyword"
                       className="flex-1 outline-none font-['Epilogue',sans-serif] text-[16px] placeholder:text-[#7c8493] placeholder:opacity-50 bg-transparent"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onKeyDown={handleKeyDown}
                     />
                     <div className="bg-[#d6ddeb] h-px w-full" />
                   </div>
@@ -201,7 +222,10 @@ export function Hero() {
                 </div>
               </div>
               {/* Search button */}
-              <button className="bg-[#4640de] h-full shrink-0 w-[209px] font-['Epilogue',sans-serif] font-bold text-white text-[18px] hover:bg-[#3730a3] cursor-pointer">
+              <button
+                onClick={handleSearch}
+                className="bg-[#4640de] h-full shrink-0 w-[209px] font-['Epilogue',sans-serif] font-bold text-white text-[18px] hover:bg-[#3730a3] cursor-pointer"
+              >
                 Search my job
               </button>
             </div>
@@ -228,6 +252,9 @@ export function Hero() {
                   type="text"
                   placeholder="Job title or keyword"
                   className="flex-1 outline-none font-['Epilogue',sans-serif] text-[16px] placeholder:text-[#7c8493] placeholder:opacity-50"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onKeyDown={handleKeyDown}
                 />
               </div>
               <div className="flex items-center gap-4 py-4 border-b border-[#d6ddeb]">
@@ -251,7 +278,10 @@ export function Hero() {
                   </svg>
                 </div>
               </div>
-              <button className="w-full bg-[#4640de] py-4 mt-4 font-['Epilogue',sans-serif] font-bold text-white text-[18px] hover:bg-[#3730a3] rounded">
+              <button
+                onClick={handleSearch}
+                className="w-full bg-[#4640de] py-4 mt-4 font-['Epilogue',sans-serif] font-bold text-white text-[18px] hover:bg-[#3730a3] rounded"
+              >
                 Search my job
               </button>
             </div>

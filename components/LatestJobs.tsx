@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import svgPaths from "../imports/svg-6a3qfe702t";
 import imgNetlify from "@/assets/imgNetlify.png";
 import imgMaze from "@/assets/imgMaze.png";
@@ -302,7 +303,10 @@ export function LatestJobs() {
           >
             Latest <span className="text-[#26a4ff]">jobs open</span>
           </p>
-          <button className="hidden lg:flex gap-4 items-center">
+          <Link
+            href="/jobs"
+            className="hidden lg:flex gap-4 items-center hover:opacity-80"
+          >
             <span className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[#4640de] text-[16px] whitespace-nowrap">
               Show all jobs
             </span>
@@ -331,7 +335,7 @@ export function LatestJobs() {
                 </svg>
               </div>
             </div>
-          </button>
+          </Link>
         </div>
 
         {/* Two-column job grid */}
