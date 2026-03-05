@@ -2,12 +2,12 @@ import axios, { AxiosError, AxiosRequestConfig } from "axios";
 import type { BaseQueryFn } from "@reduxjs/toolkit/query/react";
 import Cookies from "js-cookie";
 
-// const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://15.207.120.212:5000";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+const API_BASE = `${API_URL}/api/v1`;
 
 // Create axios instance with default config
 const axiosInstance = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE,
   withCredentials: true, // Include cookies for auth
   headers: {
     "Content-Type": "application/json",
