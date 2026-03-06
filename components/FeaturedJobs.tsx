@@ -355,36 +355,27 @@ export function FeaturedJobs() {
       </section>
 
       {/* ── Mobile (< 1024px) ── */}
-      <section className="lg:hidden w-full bg-white py-10 px-5">
-        <div className="flex items-center justify-between mb-6">
+      <section className="lg:hidden w-full bg-white pt-10 pb-6">
+        {/* Title */}
+        <div className="px-5 mb-6">
           <p
             className="font-['Clash_Display',sans-serif] text-[#25324b] text-[28px]"
             style={{ fontFeatureSettings: "'cv11'" }}
           >
             Featured <span className="text-[#26a4ff]">jobs</span>
           </p>
-          <Link
-            href="/jobs"
-            className="flex items-center gap-2 font-['Epilogue',sans-serif] font-semibold text-[#4640de] text-[14px] hover:opacity-80"
-          >
-            Show all jobs
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M5 12h14M13 6l6 6-6 6"
-                stroke="#4640DE"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
         </div>
 
-        <div className="flex flex-col gap-4">
+        {/* Horizontal scroll — peek ~20% of next card */}
+        <div
+          className="flex gap-4 overflow-x-auto pl-5 pb-2 snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
+          style={{ scrollbarWidth: "none" }}
+        >
           {[...ROW1, ...ROW2].map((job) => (
             <div
               key={`${job.title}-${job.company}-m`}
-              className="bg-white relative cursor-pointer"
+              className="bg-white relative flex-shrink-0 snap-start cursor-pointer"
+              style={{ width: "78vw", minWidth: "260px", maxWidth: "310px" }}
             >
               <div className="absolute inset-0 border border-[#d6ddeb] pointer-events-none" />
               <div className="flex flex-col gap-3 p-5">
@@ -396,7 +387,7 @@ export function FeaturedJobs() {
                   <p className="font-['Epilogue',sans-serif] font-semibold text-[#25324b] text-[16px] leading-[1.6]">
                     {job.title}
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-['Epilogue',sans-serif] text-[#515b6f] text-[14px] leading-[1.6]">
                       {job.company}
                     </p>
@@ -406,7 +397,7 @@ export function FeaturedJobs() {
                     </p>
                   </div>
                 </div>
-                <p className="font-['Inter',sans-serif] text-[#7c8493] text-[14px] leading-[1.6]">
+                <p className="font-['Inter',sans-serif] text-[#7c8493] text-[14px] leading-[1.6] line-clamp-2">
                   {job.description}
                 </p>
                 <div className="flex gap-2 flex-wrap">
@@ -417,6 +408,27 @@ export function FeaturedJobs() {
               </div>
             </div>
           ))}
+          {/* Right-edge spacer so last card isn't flush against the edge */}
+          <div className="flex-shrink-0 w-5" aria-hidden="true" />
+        </div>
+
+        {/* Show all jobs — below the scroll */}
+        <div className="px-5 mt-5">
+          <Link
+            href="/jobs"
+            className="flex items-center gap-2 font-['Epilogue',sans-serif] font-semibold text-[#4640de] text-[16px] hover:opacity-80"
+          >
+            Show all jobs
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12h14M13 6l6 6-6 6"
+                stroke="#4640DE"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
         </div>
       </section>
     </>

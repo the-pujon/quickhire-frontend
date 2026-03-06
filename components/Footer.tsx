@@ -2,52 +2,184 @@ import Link from "next/link";
 import svgPaths from "../imports/svg-rxuz1d5mj8";
 import { NewsletterForm } from "./NewsletterForm";
 
-const FOOTER_LINKS = {
-  About: [
-    { label: "Companies", href: "#" },
-    { label: "Pricing", href: "#" },
-    { label: "Terms", href: "#" },
-    { label: "Advice", href: "#" },
-    { label: "Privacy Policy", href: "#" },
-  ],
-  Resources: [
-    { label: "Help Docs", href: "#" },
-    { label: "Guide", href: "#" },
-    { label: "Updates", href: "#" },
-    { label: "Contact Us", href: "#" },
-  ],
-};
+const FOOTER_ABOUT = [
+  { label: "Companies", href: "#" },
+  { label: "Pricing", href: "#" },
+  { label: "Terms", href: "#" },
+  { label: "Advice", href: "#" },
+  { label: "Privacy Policy", href: "#" },
+];
+
+const FOOTER_RESOURCES = [
+  { label: "Help Docs", href: "#" },
+  { label: "Guide", href: "#" },
+  { label: "Updates", href: "#" },
+  { label: "Contact Us", href: "#" },
+];
 
 const SOCIAL_ICONS = [
   {
     label: "Facebook",
     href: "#",
-    path: "M9 0C4.032 0 0 4.032 0 9C0 13.968 4.032 18 9 18C13.968 18 18 13.968 18 9C18 4.032 13.968 0 9 0ZM11.52 6.48H10.08C9.72 6.48 9.36 6.84 9.36 7.2V8.64H11.52L11.16 10.8H9.36V16.2H7.2V10.8H5.4V8.64H7.2V6.84C7.2 5.688 8.088 4.8 9.24 4.8H11.52V6.48Z",
+    icon: (
+      <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+        <path
+          d="M9 1H6.5C5.12 1 4 2.12 4 3.5V6H1V9H4V17H7V9H9.5L10.5 6H7V3.5C7 3.22 7.22 3 7.5 3H9V1Z"
+          fill="currentColor"
+        />
+      </svg>
+    ),
   },
   {
-    label: "Twitter / X",
+    label: "Instagram",
     href: "#",
-    path: "M9 0C4.032 0 0 4.032 0 9C0 13.968 4.032 18 9 18C13.968 18 18 13.968 18 9C18 4.032 13.968 0 9 0ZM13.176 7.2C13.176 7.272 13.176 7.344 13.176 7.416C13.176 10.224 11.016 13.464 7.2 13.464C6.096 13.464 5.064 13.104 4.2 12.528C4.344 12.528 4.488 12.528 4.632 12.528C5.544 12.528 6.384 12.168 7.056 11.592C6.192 11.592 5.472 11.016 5.184 10.224C5.328 10.224 5.472 10.296 5.616 10.296C5.832 10.296 6.048 10.224 6.264 10.152C5.4 9.936 4.776 9.144 4.776 8.208C4.776 8.136 4.776 8.136 4.776 8.136C5.04 8.28 5.328 8.352 5.616 8.352C5.112 8.064 4.776 7.416 4.776 6.768C4.776 6.408 4.848 6.12 5.04 5.832C5.832 6.912 7.056 7.632 8.424 7.704C8.352 7.56 8.352 7.416 8.352 7.272C8.352 6.264 9.192 5.424 10.2 5.424C10.704 5.424 11.16 5.64 11.52 5.976C11.952 5.904 12.384 5.76 12.744 5.544C12.6 5.976 12.312 6.336 11.952 6.552C12.312 6.48 12.672 6.408 13.032 6.264C12.744 6.624 12.456 6.912 13.176 7.2Z",
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <rect
+          x="2"
+          y="2"
+          width="20"
+          height="20"
+          rx="5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="12"
+          cy="12"
+          r="4"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="17.5"
+          cy="6.5"
+          r="0.5"
+          fill="currentColor"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        />
+      </svg>
+    ),
+  },
+  {
+    label: "Dribbble",
+    href: "#",
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
+        <path
+          d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M3.12 10.61c3.72-1.26 8.44-1.46 16.38.13"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M4.42 18.67c2.58-4.8 5.42-7.53 9.28-8.67"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
   },
   {
     label: "LinkedIn",
     href: "#",
-    path: "M9 0C4.032 0 0 4.032 0 9C0 13.968 4.032 18 9 18C13.968 18 18 13.968 18 9C18 4.032 13.968 0 9 0ZM7.2 13.464H5.04V7.2H7.2V13.464ZM6.12 6.264C5.472 6.264 4.968 5.76 4.968 5.112C4.968 4.464 5.472 3.96 6.12 3.96C6.768 3.96 7.272 4.464 7.272 5.112C7.272 5.76 6.768 6.264 6.12 6.264ZM14.04 13.464H11.88V10.44C11.88 9.648 11.88 8.64 10.8 8.64C9.72 8.64 9.576 9.504 9.576 10.368V13.464H7.416V7.2H9.504V8.136C9.792 7.56 10.512 7.056 11.52 7.056C13.68 7.056 14.04 8.496 14.04 10.296V13.464Z",
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect
+          x="2"
+          y="9"
+          width="4"
+          height="12"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle
+          cx="4"
+          cy="4"
+          r="2"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    label: "Twitter",
+    href: "#",
+    icon: (
+      <svg width="16" height="14" viewBox="0 0 24 20" fill="none">
+        <path
+          d="M23 1a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 2s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 1z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
   },
 ];
+
+function SocialIcons() {
+  return (
+    <div className="flex items-center gap-3" aria-label="Social media links">
+      {SOCIAL_ICONS.map(({ label, href, icon }) => (
+        <a
+          key={label}
+          href={href}
+          aria-label={label}
+          className="w-11 h-11 flex items-center justify-center rounded-full bg-white/[0.08] text-white/50 hover:text-white hover:bg-white/[0.14] transition-all duration-200"
+        >
+          {icon}
+        </a>
+      ))}
+    </div>
+  );
+}
 
 export function Footer() {
   return (
     <footer className="w-full bg-[#202430] text-white" role="contentinfo">
-      <div className="max-w-7xl mx-auto px-4 lg:px-6 pt-14 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12 mb-12">
-          {/* Brand column */}
-          <div className="lg:col-span-2">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-[124px] pt-14 lg:pt-[72px] pb-10">
+        {/*
+          Desktop: 4-column grid  [Brand | About | Resources | Newsletter]
+          Mobile:  single column  [Brand → About+Resources (2-col) → Newsletter]
+          Trick: wrap About+Resources in `lg:contents` so they become separate
+          grid columns at desktop but a 2-col sub-grid on mobile.
+        */}
+        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr_1fr_2fr] lg:gap-x-12 gap-y-10 mb-12 lg:mb-14">
+          {/* ── 1. Brand ── */}
+          <div>
             <Link
               href="/"
               className="inline-flex items-center gap-2.5 mb-5 group"
               aria-label="QuickHire"
             >
+              {/* Logo (kept from original) */}
               <div className="relative size-[32px] flex-shrink-0">
                 <svg
                   className="absolute block size-full"
@@ -119,48 +251,29 @@ export function Footer() {
               </span>
             </Link>
 
-            <p className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[14.5px] leading-[1.7] mb-6 max-w-[280px]">
-              Great platform for job seekers passionate about startups. Find
-              your dream job easier.
+            <p className="font-['Epilogue',sans-serif] text-white/50 text-[16px] leading-[1.7] max-w-[260px]">
+              Great platform for the job seeker that passionate about startups.
+              Find your dream job easier.
             </p>
-
-            <div
-              className="flex items-center gap-2"
-              aria-label="Social media links"
-            >
-              {SOCIAL_ICONS.map(({ label, href, path }) => (
-                <a
-                  key={label}
-                  href={href}
-                  aria-label={label}
-                  className="w-9 h-9 flex items-center justify-center rounded-lg border border-white/10 text-white/40 hover:text-white hover:border-white/25 hover:bg-white/5 transition-all duration-200"
-                >
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 18 18"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path d={path} fill="currentColor" />
-                  </svg>
-                </a>
-              ))}
-            </div>
           </div>
 
-          {/* Link columns */}
-          {Object.entries(FOOTER_LINKS).map(([section, links]) => (
-            <div key={section}>
-              <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[15px] mb-4 tracking-[-0.01em]">
-                {section}
+          {/*
+            ── 2+3. About & Resources ──
+            Mobile:  2-col grid side by side
+            Desktop: lg:contents → each child becomes its own grid column
+          */}
+          <div className="grid grid-cols-2 gap-8 lg:contents">
+            {/* About */}
+            <div>
+              <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[16px] mb-5">
+                About
               </h3>
-              <ul className="space-y-2.5" role="list">
-                {links.map(({ label, href }) => (
+              <ul className="space-y-4" role="list">
+                {FOOTER_ABOUT.map(({ label, href }) => (
                   <li key={label}>
                     <a
                       href={href}
-                      className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[14px] hover:text-white transition-colors duration-200"
+                      className="font-['Epilogue',sans-serif] text-white/50 text-[15px] hover:text-white transition-colors duration-200"
                     >
                       {label}
                     </a>
@@ -168,44 +281,55 @@ export function Footer() {
                 ))}
               </ul>
             </div>
-          ))}
 
-          {/* Newsletter */}
+            {/* Resources */}
+            <div>
+              <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[16px] mb-5">
+                Resources
+              </h3>
+              <ul className="space-y-4" role="list">
+                {FOOTER_RESOURCES.map(({ label, href }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      className="font-['Epilogue',sans-serif] text-white/50 text-[15px] hover:text-white transition-colors duration-200"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* ── 4. Newsletter ── */}
           <div>
-            <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[15px] mb-2 tracking-[-0.01em]">
-              Job notifications
+            <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[16px] mb-3">
+              Get job notifications
             </h3>
-            <p className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[13.5px] leading-relaxed mb-4">
-              The latest opportunities, sent to your inbox weekly.
+            <p className="font-['Epilogue',sans-serif] text-white/50 text-[15px] leading-[1.6] mb-5">
+              The latest job news, articles, sent to your inbox weekly.
             </p>
             <NewsletterForm />
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="border-t border-white/8 pt-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[13px]">
-            © {new Date().getFullYear()} QuickHire. All rights reserved.
-          </p>
-          <div className="flex items-center gap-5">
-            <a
-              href="#"
-              className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[13px] hover:text-white transition-colors duration-200"
-            >
-              Privacy
-            </a>
-            <a
-              href="#"
-              className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[13px] hover:text-white transition-colors duration-200"
-            >
-              Terms
-            </a>
-            <a
-              href="#"
-              className="font-['Epilogue',sans-serif] text-[#8C96AC] text-[13px] hover:text-white transition-colors duration-200"
-            >
-              Cookies
-            </a>
+        {/* ── Bottom bar ── */}
+        <div className="border-t border-white/10 pt-8">
+          {/* Desktop: copyright left + icons right */}
+          <div className="hidden sm:flex items-center justify-between gap-4">
+            <p className="font-['Epilogue',sans-serif] text-white/40 text-[14px]">
+              2021 @ QuickHire. All rights reserved.
+            </p>
+            <SocialIcons />
+          </div>
+
+          {/* Mobile: copyright centered, icons centered below */}
+          <div className="flex sm:hidden flex-col items-center gap-6">
+            <p className="font-['Epilogue',sans-serif] text-white/40 text-[14px] text-center">
+              2021 @ QuickHire. All rights reserved.
+            </p>
+            <SocialIcons />
           </div>
         </div>
       </div>

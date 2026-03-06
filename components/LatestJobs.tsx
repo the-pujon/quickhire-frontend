@@ -5,10 +5,6 @@ import imgNetlify from "@/assets/imgNetlify.png";
 import imgMaze from "@/assets/imgMaze.png";
 import imgUdacity from "@/assets/imgUdacity.png";
 import imgWebflow from "@/assets/imgWebflow.png";
-// import {
-//   imgLandingPageLatestJobOpenDesktop,
-//   imgLandingPageLatestJobOpenDesktop4,
-// } from "../imports/svg-47omk";
 
 function NomadLogo() {
   return (
@@ -155,41 +151,33 @@ function WebflowLogo() {
   );
 }
 
-/* ── Tag / Label pills ── */
+/* ── Tag pills ── */
+const TAG_CONFIG: Record<
+  string,
+  { text: string; border?: string; bg?: string }
+> = {
+  "Full-Time": { text: "#56CDAD", bg: "rgba(86,205,173,0.1)" },
+  Marketing: { text: "#FFB836", border: "#FFB836" },
+  Design: { text: "#4640DE", border: "#4640DE" },
+  Developer: { text: "#56CDAD", border: "#56CDAD" },
+  Management: { text: "#4640DE", border: "#4640DE" },
+};
 
-function FullTimeTag() {
+function Tag({ label }: { label: string }) {
+  const s = TAG_CONFIG[label] ?? { text: "#515B6F", border: "#515B6F" };
   return (
-    <div className="bg-[rgba(86,205,173,0.1)] flex items-center justify-center px-2.5 py-1.5 rounded-[80px]">
-      <span className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[#56cdad] text-[14px] whitespace-nowrap">
-        Full-Time
-      </span>
-    </div>
-  );
-}
-
-function MarketingTag() {
-  return (
-    <div className="relative flex items-center justify-center px-2.5 py-1.5 rounded-[80px]">
-      <div
-        aria-hidden="true"
-        className="absolute border border-[#ffb836] inset-0 pointer-events-none rounded-[80px]"
-      />
-      <span className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[#ffb836] text-[14px] whitespace-nowrap">
-        Marketing
-      </span>
-    </div>
-  );
-}
-
-function DesignTag() {
-  return (
-    <div className="relative flex items-center justify-center px-2.5 py-1.5 rounded-[80px]">
-      <div
-        aria-hidden="true"
-        className="absolute border border-[#4640de] inset-0 pointer-events-none rounded-[80px]"
-      />
-      <span className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[#4640de] text-[14px] whitespace-nowrap">
-        Design
+    <div
+      className="flex items-center justify-center px-3 py-1.5 rounded-[80px] shrink-0"
+      style={{
+        background: s.bg ?? "transparent",
+        border: s.border ? `1.5px solid ${s.border}` : undefined,
+      }}
+    >
+      <span
+        className="font-['Epilogue',sans-serif] font-semibold leading-[1.6] text-[13px] sm:text-[14px] whitespace-nowrap"
+        style={{ color: s.text }}
+      >
+        {label}
       </span>
     </div>
   );
@@ -209,10 +197,6 @@ function Dot() {
   );
 }
 
-function Divider() {
-  return <div className="bg-[#d6ddeb] self-stretch shrink-0 w-px" />;
-}
-
 /* ── Single job card ── */
 
 interface JobCardProps {
@@ -220,31 +204,31 @@ interface JobCardProps {
   title: string;
   company: string;
   location: string;
+  tags: string[];
 }
 
-function JobCard({ logo, title, company, location }: JobCardProps) {
+function JobCard({ logo, title, company, location, tags }: JobCardProps) {
   return (
     <div className="bg-white w-full">
-      <div className="flex gap-6 items-start px-10 py-6 w-full">
+      <div className="flex gap-4 sm:gap-5 items-start px-4 sm:px-5 py-4 sm:py-5 w-full">
         {logo}
-        <div className="flex flex-col gap-2 items-start">
-          <p className="font-['Epilogue',sans-serif] font-semibold leading-[1.2] text-[#25324b] text-[20px] whitespace-nowrap">
+        <div className="flex flex-col gap-2 items-start min-w-0">
+          <p className="font-['Epilogue',sans-serif] font-semibold leading-[1.2] text-[#25324b] text-[17px] sm:text-[20px]">
             {title}
           </p>
-          <div className="flex gap-2 items-center">
-            <span className="font-['Epilogue',sans-serif] font-normal leading-[1.6] text-[#515b6f] text-[16px] whitespace-nowrap">
+          <div className="flex gap-2 items-center flex-wrap">
+            <span className="font-['Epilogue',sans-serif] font-normal leading-[1.6] text-[#515b6f] text-[14px] sm:text-[16px] whitespace-nowrap">
               {company}
             </span>
             <Dot />
-            <span className="font-['Epilogue',sans-serif] font-normal leading-[1.6] text-[#515b6f] text-[16px] whitespace-nowrap">
+            <span className="font-['Epilogue',sans-serif] font-normal leading-[1.6] text-[#515b6f] text-[14px] sm:text-[16px] whitespace-nowrap">
               {location}
             </span>
           </div>
-          <div className="flex gap-2 items-start">
-            <FullTimeTag />
-            <Divider />
-            <MarketingTag />
-            <DesignTag />
+          <div className="flex gap-2 items-center flex-wrap">
+            {tags.map((tag) => (
+              <Tag key={tag} label={tag} />
+            ))}
           </div>
         </div>
       </div>
@@ -294,11 +278,11 @@ export function LatestJobs() {
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto max-w-360 px-6 lg:px-31 py-18">
+      <div className="relative z-10 mx-auto max-w-360 px-4 sm:px-6 lg:px-31 py-18">
         {/* Title row */}
-        <div className="flex items-end justify-between mb-12">
+        <div className="flex items-end justify-between mb-8 lg:mb-12">
           <p
-            className="font-['Clash_Display',sans-serif] font-semibold text-[#25324b] text-[32px] lg:text-[48px] leading-[1.1]"
+            className="font-['Clash_Display',sans-serif] font-semibold text-[#25324b] text-[28px] lg:text-[48px] leading-[1.1]"
             style={{ fontFeatureSettings: "'cv11'" }}
           >
             Latest <span className="text-[#26a4ff]">jobs open</span>
@@ -339,7 +323,7 @@ export function LatestJobs() {
         </div>
 
         {/* Two-column job grid */}
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-8">
           {/* Column 1 */}
           <div className="flex flex-col gap-4 w-full lg:w-145">
             <JobCard
@@ -347,24 +331,28 @@ export function LatestJobs() {
               title="Social Media Assistant"
               company="Nomad"
               location="Paris, France"
+              tags={["Full-Time", "Marketing", "Design"]}
             />
             <JobCard
               logo={<DropboxLogo />}
               title="Brand Designer"
               company="Dropbox"
               location="San Fransisco, USA"
+              tags={["Full-Time", "Design"]}
             />
             <JobCard
               logo={<TerraformLogo />}
               title="Interactive Developer"
               company="Terraform"
               location="Hamburg, Germany"
+              tags={["Full-Time", "Developer"]}
             />
             <JobCard
               logo={<PackerLogo />}
               title="HR Manager"
               company="Packer"
               location="Lucern, Switzerland"
+              tags={["Full-Time", "Marketing", "Management"]}
             />
           </div>
 
@@ -375,24 +363,28 @@ export function LatestJobs() {
               title="Social Media Assistant"
               company="Netlify"
               location="Paris, France"
+              tags={["Full-Time", "Marketing"]}
             />
             <JobCard
               logo={<MazeLogo />}
               title="Brand Designer"
               company="Maze"
               location="San Fransisco, USA"
+              tags={["Full-Time", "Marketing", "Design"]}
             />
             <JobCard
               logo={<UdacityLogo />}
               title="Interactive Developer"
               company="Udacity"
               location="Hamburg, Germany"
+              tags={["Full-Time", "Developer"]}
             />
             <JobCard
               logo={<WebflowLogo />}
               title="HR Manager"
               company="Webflow"
               location="Lucern, Switzerland"
+              tags={["Full-Time", "Marketing", "Management"]}
             />
           </div>
         </div>

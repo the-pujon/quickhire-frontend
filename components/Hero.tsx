@@ -92,13 +92,13 @@ export function Hero() {
       </div>
 
       {/* Content */}
-      <div className="relative mx-auto max-w-[1440px] px-4 lg:px-[125px] pt-[120px] lg:pt-[160px] pb-12 lg:pb-0">
+      <div className="relative mx-auto max-w-[1440px] px-4 lg:px-[125px] pt-[84px] lg:pt-[160px] pb-12 lg:pb-0">
         <div className="w-full lg:w-[629px] z-10 relative">
           {/* Title */}
           <div className="relative mb-[23px]">
             <div className="relative inline-block">
               <p
-                className="font-['Clash_Display',sans-serif] font-semibold text-[#25324b] text-[48px] lg:text-[72px] leading-[1.1] lg:w-[533px]"
+                className="font-['Clash_Display',sans-serif] font-semibold text-[#25324b] text-[38px] sm:text-[48px] lg:text-[72px] leading-[1.1] lg:w-[533px]"
                 style={{ fontFeatureSettings: "'cv11'" }}
               >
                 <span>Discover more than </span>
@@ -106,7 +106,7 @@ export function Hero() {
               </p>
               {/* Blue underline decoration */}
               <svg
-                className="w-[320px] lg:w-[455px] h-[40px] mt-[-8px]"
+                className="w-[250px] sm:w-[320px] lg:w-[455px] h-[40px] mt-[-8px]"
                 fill="none"
                 preserveAspectRatio="none"
                 viewBox="0 0 455 39.5832"
@@ -231,9 +231,16 @@ export function Hero() {
             </div>
 
             {/* Mobile Search */}
-            <div className="lg:hidden bg-white shadow-[0px_79px_128px_0px_rgba(192,192,192,0.09)] rounded p-4 mb-4">
-              <div className="flex items-center gap-4 pb-4 border-b border-[#d6ddeb]">
-                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+            <div className="lg:hidden bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] rounded-2xl border border-[#E8EAF0] p-5 mb-5">
+              {/* Job title row */}
+              <div className="flex items-center gap-3 pb-4 border-b border-[#D6DDEB]">
+                <svg
+                  width="22"
+                  height="22"
+                  fill="none"
+                  viewBox="0 0 22 22"
+                  className="shrink-0"
+                >
                   <circle
                     cx="10"
                     cy="10"
@@ -242,7 +249,7 @@ export function Hero() {
                     strokeWidth="2"
                   />
                   <path
-                    d="M16 16L20 20"
+                    d="M16.5 16.5L20 20"
                     stroke="#25324B"
                     strokeWidth="2"
                     strokeLinecap="round"
@@ -251,36 +258,55 @@ export function Hero() {
                 <input
                   type="text"
                   placeholder="Job title or keyword"
-                  className="flex-1 outline-none font-['Epilogue',sans-serif] text-[16px] placeholder:text-[#7c8493] placeholder:opacity-50"
+                  className="flex-1 outline-none font-['Epilogue',sans-serif] text-[15px] text-[#25324B] placeholder:text-[#7c8493] bg-transparent"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onKeyDown={handleKeyDown}
                 />
               </div>
-              <div className="flex items-center gap-4 py-4 border-b border-[#d6ddeb]">
-                <svg width="24" height="24" fill="none" viewBox="0 0 24 24">
+              {/* Location row */}
+              <div className="flex items-center gap-3 py-4 border-b border-[#D6DDEB]">
+                <svg
+                  width="18"
+                  height="22"
+                  fill="none"
+                  viewBox="0 0 18 22"
+                  className="shrink-0"
+                >
                   <path
-                    d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
-                    fill="#25324B"
+                    d="M9 1C5.13 1 2 4.13 2 8c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Z"
+                    stroke="#25324B"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle
+                    cx="9"
+                    cy="8"
+                    r="2.5"
+                    stroke="#25324B"
+                    strokeWidth="2"
                   />
                 </svg>
                 <div className="flex-1 flex items-center justify-between">
-                  <span className="font-['Epilogue',sans-serif] text-[16px] text-[#25324b] opacity-90">
+                  <span className="font-['Epilogue',sans-serif] text-[15px] text-[#25324b]">
                     Florence, Italy
                   </span>
-                  <svg width="16" height="16" fill="none" viewBox="0 0 16 16">
+                  <svg width="14" height="14" fill="none" viewBox="0 0 14 14">
                     <path
-                      d="M4 6l4 4 4-4"
+                      d="M3 5l4 4 4-4"
                       stroke="#7C8493"
                       strokeWidth="2"
                       strokeLinecap="round"
+                      strokeLinejoin="round"
                     />
                   </svg>
                 </div>
               </div>
+              {/* Button */}
               <button
                 onClick={handleSearch}
-                className="w-full bg-[#4640de] py-4 mt-4 font-['Epilogue',sans-serif] font-bold text-white text-[18px] hover:bg-[#3730a3] rounded"
+                className="w-full bg-[#4640de] py-[14px] mt-4 font-['Epilogue',sans-serif] font-bold text-white text-[16px] hover:bg-[#3730a3] active:scale-[0.98] rounded-xl cursor-pointer transition-colors duration-200"
               >
                 Search my job
               </button>

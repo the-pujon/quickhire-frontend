@@ -1333,24 +1333,27 @@ export function StartPostingCTA() {
       </section>
 
       {/* ── Mobile / Tablet (< 1024px) ── */}
-      <section
-        className="lg:hidden w-full"
-        style={{ background: "#4640DE", padding: "48px 24px" }}
-      >
+      <section className="lg:hidden relative w-full overflow-hidden">
+        {/* Clipped blue background — diagonal cuts at top-left and bottom-right */}
         <div
+          className="absolute inset-0 z-0"
           style={{
-            maxWidth: "600px",
-            margin: "0 auto",
-            display: "flex",
-            flexDirection: "column",
-            gap: "24px",
+            background: "#4640DE",
+            clipPath:
+              "polygon(96px 0%, 100% 0%, 100% calc(100% - 72px), calc(100% - 96px) 100%, 0% 100%, 0% 72px)",
           }}
+        />
+
+        {/* CTA text — centered */}
+        <div
+          className="relative z-[1] px-6 flex flex-col items-center text-center gap-5"
+          style={{ paddingTop: "88px", paddingBottom: "28px" }}
         >
           <h2
             style={{
               fontFamily: "'Clash Display', sans-serif",
               fontWeight: 600,
-              fontSize: "32px",
+              fontSize: "36px",
               lineHeight: 1.15,
               color: "white",
               margin: 0,
@@ -1379,15 +1382,39 @@ export function StartPostingCTA() {
               fontWeight: 700,
               fontSize: "16px",
               lineHeight: 1.6,
-              padding: "12px 24px",
+              padding: "14px 24px",
               border: "none",
               cursor: "pointer",
-              alignSelf: "flex-start",
+              width: "100%",
+              display: "block",
             }}
           >
             Sign Up For Free
           </button>
         </div>
+
+        {/* Dashboard mock preview — scaled to fit mobile width */}
+        <div
+          className="relative z-[1] mx-4 overflow-hidden rounded-t-lg shadow-2xl"
+          style={{ height: "195px" }}
+        >
+          <div
+            style={{
+              width: "634px",
+              height: "346px",
+              transform: "scale(0.542)",
+              transformOrigin: "top left",
+              position: "absolute",
+              top: 0,
+              left: 0,
+            }}
+          >
+            <DashboardMock />
+          </div>
+        </div>
+
+        {/* Bottom padding matches the bottom diagonal cut height */}
+        <div className="relative z-[1]" style={{ height: "72px" }} />
       </section>
     </>
   );

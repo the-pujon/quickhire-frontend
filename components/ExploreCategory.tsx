@@ -522,33 +522,85 @@ export function ExploreCategory() {
           </div>
         </div>
 
-        {/* Mobile List */}
-        <div className="lg:hidden grid grid-cols-2 gap-4">
-          <CategoryCard name="Design" jobs={235} icon={<DesignIcon />} />
-          <CategoryCard name="Sales" jobs={756} icon={<SalesIcon />} />
-          <CategoryCard
-            name="Marketing"
-            jobs={140}
-            icon={<MarketingIcon />}
-            highlighted
-          />
-          <CategoryCard name="Finance" jobs={325} icon={<FinanceIcon />} />
-          <CategoryCard
-            name="Technology"
-            jobs={436}
-            icon={<TechnologyIcon />}
-          />
-          <CategoryCard
-            name="Engineering"
-            jobs={542}
-            icon={<EngineeringIcon />}
-          />
-          <CategoryCard name="Business" jobs={211} icon={<BusinessIcon />} />
-          <CategoryCard
-            name="Human Resource"
-            jobs={346}
-            icon={<HumanResourceIcon />}
-          />
+        {/* Mobile List - single column rows matching design */}
+        <div className="lg:hidden divide-y divide-[#D6DDEB]">
+          {[
+            { name: "Design", jobs: 235, icon: <DesignIcon />, bgBlue: false },
+            { name: "Sales", jobs: 756, icon: <SalesIcon />, bgBlue: false },
+            {
+              name: "Marketing",
+              jobs: 140,
+              icon: <MarketingIcon />,
+              bgBlue: true,
+            },
+            {
+              name: "Finance",
+              jobs: 325,
+              icon: <FinanceIcon />,
+              bgBlue: false,
+            },
+            {
+              name: "Technology",
+              jobs: 436,
+              icon: <TechnologyIcon />,
+              bgBlue: false,
+            },
+            {
+              name: "Engineering",
+              jobs: 436,
+              icon: <EngineeringIcon />,
+              bgBlue: false,
+            },
+            {
+              name: "Business",
+              jobs: 436,
+              icon: <BusinessIcon />,
+              bgBlue: false,
+            },
+            {
+              name: "Human Resources",
+              jobs: 436,
+              icon: <HumanResourceIcon />,
+              bgBlue: false,
+            },
+          ].map((cat) => (
+            <Link
+              href="/jobs"
+              key={cat.name}
+              className="flex items-center gap-4 py-4"
+            >
+              {/* Icon box */}
+              <div
+                className={`w-[52px] h-[52px] flex items-center justify-center border border-[#D6DDEB] rounded-lg shrink-0 overflow-hidden${
+                  cat.bgBlue ? " bg-[#4640DE]" : ""
+                }`}
+              >
+                {cat.icon}
+              </div>
+              {/* Text */}
+              <div className="flex-1 min-w-0">
+                <p className="font-['Epilogue',sans-serif] font-semibold text-[15px] text-[#25324B] leading-snug">
+                  {cat.name}
+                </p>
+                <p className="font-['Epilogue',sans-serif] font-normal text-[13px] text-[#7C8493] mt-0.5">
+                  {cat.jobs} jobs available
+                </p>
+              </div>
+              {/* Arrow */}
+              <ArrowIcon color="#25324B" />
+            </Link>
+          ))}
+        </div>
+
+        {/* Mobile: Show all jobs link at bottom */}
+        <div className="lg:hidden mt-6 pb-10">
+          <Link
+            href="/jobs"
+            className="flex items-center gap-2 text-[#4640DE] font-semibold font-['Epilogue',sans-serif] text-[16px]"
+          >
+            Show all jobs
+            <ArrowIcon color="#4640DE" />
+          </Link>
         </div>
       </div>
     </section>

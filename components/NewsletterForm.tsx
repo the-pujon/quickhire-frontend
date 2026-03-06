@@ -4,21 +4,23 @@ export function NewsletterForm() {
   return (
     <form
       onSubmit={(e) => e.preventDefault()}
-      className="space-y-2.5"
       aria-label="Newsletter subscription"
     >
-      <input
-        type="email"
-        placeholder="you@example.com"
-        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 font-['Epilogue',sans-serif] text-[13.5px] text-white placeholder:text-[#8C96AC] outline-none focus:border-[#4640DE]/60 focus:bg-white/8 transition-all duration-200"
-        aria-label="Email address for newsletter"
-      />
-      <button
-        type="submit"
-        className="w-full bg-[#4640DE] hover:bg-[#3530C9] px-5 py-3 rounded-xl font-['Epilogue',sans-serif] font-semibold text-white text-[13.5px] transition-all duration-200 hover:shadow-[0_4px_14px_rgba(70,64,222,0.35)] active:scale-[0.98]"
-      >
-        Subscribe
-      </button>
+      {/* Mobile: stacked (button auto-width); Desktop: inline row */}
+      <div className="flex flex-col sm:flex-row">
+        <input
+          type="email"
+          placeholder="Email Address"
+          className="flex-1 bg-white px-5 py-[18px] font-['Epilogue',sans-serif] text-[15px] text-[#25324B] placeholder:text-[#A8B0BF] border border-transparent outline-none transition-colors duration-200"
+          aria-label="Email address"
+        />
+        <button
+          type="submit"
+          className="bg-[#4640DE] hover:bg-[#3530C9] px-10 py-[18px] font-['Epilogue',sans-serif] font-bold text-white text-[15px] transition-colors duration-200 whitespace-nowrap mt-3 sm:mt-0 self-start sm:self-auto shrink-0"
+        >
+          Subscribe
+        </button>
+      </div>
     </form>
   );
 }
