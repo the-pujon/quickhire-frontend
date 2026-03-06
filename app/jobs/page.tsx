@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { useGetJobListingsQuery } from "@/redux/api/jobBoardApi";
@@ -17,7 +17,7 @@ import {
   MobileFilterDrawer,
 } from "@/components/jobs";
 
-export default function JobsPage() {
+function JobsContent() {
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get("searchTerm") ?? "";
 
@@ -262,5 +262,13 @@ export default function JobsPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function JobsPage() {
+  return (
+    <Suspense>
+      <JobsContent />
+    </Suspense>
   );
 }

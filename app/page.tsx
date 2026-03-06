@@ -1,4 +1,3 @@
-import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { FeaturedCompanies } from "@/components/FeaturedCompanies";
 import { ExploreCategory } from "@/components/ExploreCategory";

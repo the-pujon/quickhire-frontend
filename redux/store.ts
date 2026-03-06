@@ -1,18 +1,14 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { baseApi } from "./api/baseApi";
-import { notificationApi } from "./api/notificationApi";
 import authReducer from "./slices/authSlice";
-import uiReducer from "./slices/uiSlice";
 
 export const makeStore = () => {
   return configureStore({
     reducer: {
       // Slices
       auth: authReducer,
-      ui: uiReducer,
       // RTK Query API
       [baseApi.reducerPath]: baseApi.reducer,
-      [notificationApi.reducerPath]: notificationApi.reducer,
     },
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
@@ -20,7 +16,7 @@ export const makeStore = () => {
           // Ignore these action types
           ignoredActions: ["persist/PERSIST", "persist/REHYDRATE"],
         },
-      }).concat(baseApi.middleware, notificationApi.middleware),
+      }).concat(baseApi.middleware),
     devTools: process.env.NODE_ENV !== "production",
   });
 };

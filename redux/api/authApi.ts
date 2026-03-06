@@ -1,121 +1,117 @@
 import { baseApi } from "./baseApi";
 
-// Login request/response types
+// ─── Types matching the backend exactly ──────────────────────────────────────
+
+export interface AuthUser {
+  name: string;
+  email: string;
+  role: string;
+  isVerified: boolean;
+}
+
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: string;
+  isVerified: boolean;
+  createdAt?: string;
+}
+
 interface LoginRequest {
   email: string;
   password: string;
 }
 
-// Backend wraps response in { statusCode, message, data: {...} } via TransformInterceptor
 interface LoginResponse {
-  data?: {
+  statusCode: number;
+  success: boolean;
+  message: string;
+  data: {
+    user: AuthUser;
     accessToken: string;
     refreshToken: string;
-    user: {
-      id: string;
-      email: string;
-      username: string;
-      role: string;
-      verified: boolean;
-    };
-  };
-  // Direct response (fallback)
-  accessToken?: string;
-  refreshToken?: string;
-  user?: {
-    id: string;
-    email: string;
-    username: string;
-    role: string;
-    verified: boolean;
   };
 }
 
-// Register request/response types
+// Backend requires: name, email, phone, password
 interface RegisterRequest {
+  name: string;
   email: string;
+  phone: string;
   password: string;
-  username: string;
 }
 
 interface RegisterResponse {
+  statusCode: number;
+  success: boolean;
   message: string;
+  data: {
+    user: AuthUser;
+  };
 }
 
-// Verify email request/response types
 interface VerifyEmailRequest {
   email: string;
   code: string;
 }
 
-// Backend wraps response via TransformInterceptor
 interface VerifyEmailResponse {
-  data?: {
-    message: string;
-    accessToken: string;
-    refreshToken: string;
-    user: {
-      id: string;
-      email: string;
-      username: string;
-      role: string;
-      verified: boolean;
-    };
-  };
-  // Direct response (fallback)
-  message?: string;
-  accessToken?: string;
-  refreshToken?: string;
-  user?: {
-    id: string;
-    email: string;
-    username: string;
-    role: string;
-    verified: boolean;
+  statusCode: number;
+  success: boolean;
+  message: string;
+  data: {
+    user: AuthUser;
   };
 }
 
-// Resend verification request/response types
 interface ResendVerificationRequest {
   email: string;
 }
 
-interface ResendVerificationResponse {
-  message: string;
-}
-
-// Forgot password request/response types
 interface ForgotPasswordRequest {
   email: string;
 }
 
-interface ForgotPasswordResponse {
-  message: string;
-}
-
-// Reset password request/response types
 interface ResetPasswordRequest {
+  email: string;
   token: string;
-  password: string;
-}
-
-interface ResetPasswordResponse {
-  message: string;
-}
-
-// Refresh token request/response types
-interface RefreshTokenRequest {
-  refreshToken: string;
+  newPassword: string;
 }
 
 interface RefreshTokenResponse {
-  accessToken: string;
-  refreshToken: string;
+  statusCode: number;
+  success: boolean;
+  message: string;
+  data: {
+    accessToken: string;
+    refreshToken: string;
+  };
 }
+
+interface GetUsersResponse {
+  statusCode: number;
+  success: boolean;
+  message: string;
+  data: {
+    meta: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+      hasNextPage: boolean;
+      hasPrevPage: boolean;
+    };
+    data: AdminUser[];
+  };
+}
+
+// ─── API endpoints matching backend routes ────────────────────────────────────
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    // Login
+    // POST /auth/login
     login: builder.mutation<LoginResponse, LoginRequest>({
       query: (credentials) => ({
         url: "/auth/login",
@@ -125,72 +121,82 @@ export const authApi = baseApi.injectEndpoints({
       invalidatesTags: ["Auth"],
     }),
 
-    // Register
+    // POST /auth/signup  (backend uses /signup not /)
     register: builder.mutation<RegisterResponse, RegisterRequest>({
       query: (data) => ({
-        url: "/auth",
+        url: "/auth/signup",
         method: "POST",
-        data: data,
+        data,
       }),
     }),
 
-    // Verify Email
+    // POST /auth/verify-email
     verifyEmail: builder.mutation<VerifyEmailResponse, VerifyEmailRequest>({
       query: (data) => ({
         url: "/auth/verify-email",
         method: "POST",
-        data: data,
+        data,
       }),
       invalidatesTags: ["Auth"],
     }),
 
-    // Resend Verification Email
+    // POST /auth/resend-Verify-Email-Code
     resendVerification: builder.mutation<
-      ResendVerificationResponse,
+      { success: boolean; message: string },
       ResendVerificationRequest
     >({
       query: (data) => ({
-        url: "/auth/resend-verification-email",
+        url: "/auth/resend-Verify-Email-Code",
         method: "POST",
-        data: data,
+        data,
       }),
     }),
 
-    // Forgot Password
+    // POST /auth/forgot-password
     forgotPassword: builder.mutation<
-      ForgotPasswordResponse,
+      { success: boolean; message: string },
       ForgotPasswordRequest
     >({
       query: (data) => ({
         url: "/auth/forgot-password",
         method: "POST",
-        data: data,
+        data,
       }),
     }),
 
-    // Reset Password
+    // POST /auth/reset-password/:token  (token in URL + body)
     resetPassword: builder.mutation<
-      ResetPasswordResponse,
+      { success: boolean; message: string },
       ResetPasswordRequest
     >({
-      query: (data) => ({
-        url: "/auth/reset-password",
+      query: ({ token, email, newPassword }) => ({
+        url: `/auth/reset-password/${token}`,
         method: "POST",
-        data: data,
+        data: { email, token, newPassword },
       }),
     }),
 
-    // Refresh Token
-    refreshToken: builder.mutation<RefreshTokenResponse, RefreshTokenRequest>({
-      query: (data) => ({
+    // POST /auth/refresh-token
+    refreshToken: builder.mutation<RefreshTokenResponse, void>({
+      query: () => ({
         url: "/auth/refresh-token",
         method: "POST",
-        data: data,
+        data: (() => {
+          try {
+            const rt =
+              typeof window !== "undefined"
+                ? localStorage.getItem("refreshToken")
+                : null;
+            return rt ? { refreshToken: rt } : {};
+          } catch {
+            return {};
+          }
+        })(),
       }),
     }),
 
-    // Logout
-    logout: builder.mutation<{ message: string }, void>({
+    // POST /auth/logout
+    logout: builder.mutation<{ success: boolean; message: string }, void>({
       query: () => ({
         url: "/auth/logout",
         method: "POST",
@@ -198,16 +204,42 @@ export const authApi = baseApi.injectEndpoints({
       invalidatesTags: ["Auth"],
     }),
 
-    // Google OAuth - Get URL
-    getGoogleAuthUrl: builder.query<
-      { data?: { url: string; state: string }; url?: string; authUrl?: string },
-      string | void
+    // GET /auth/users  (admin / superAdmin only)
+    getUsers: builder.query<
+      GetUsersResponse,
+      { page?: number; limit?: number; searchTerm?: string }
     >({
-      query: (redirectUrl) => ({
-        url: "/auth/google",
-        params: redirectUrl ? { redirectUrl } : undefined,
+      query: (params) => ({
+        url: "/auth/users",
+        method: "GET",
+        params,
       }),
+      providesTags: ["User"],
     }),
+
+    // PATCH /auth/change-role  (admin / superAdmin)
+    changeRole: builder.mutation<
+      { success: boolean; message: string },
+      { email: string; newRole: string }
+    >({
+      query: (data) => ({
+        url: "/auth/change-role",
+        method: "PATCH",
+        data,
+      }),
+      invalidatesTags: ["User"],
+    }),
+
+    // DELETE /auth/delete-user/:id  (superAdmin)
+    deleteUser: builder.mutation<{ success: boolean; message: string }, string>(
+      {
+        query: (id) => ({
+          url: `/auth/delete-user/${id}`,
+          method: "DELETE",
+        }),
+        invalidatesTags: ["User"],
+      },
+    ),
   }),
 });
 
@@ -220,5 +252,7 @@ export const {
   useResetPasswordMutation,
   useRefreshTokenMutation,
   useLogoutMutation,
-  useLazyGetGoogleAuthUrlQuery,
+  useGetUsersQuery,
+  useChangeRoleMutation,
+  useDeleteUserMutation,
 } = authApi;

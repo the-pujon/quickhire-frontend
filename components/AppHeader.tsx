@@ -1,10 +1,27 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Menu, Briefcase, Building2, ChevronRight } from "lucide-react";
+import {
+  X,
+  Menu,
+  Briefcase,
+  Building2,
+  ChevronRight,
+  User,
+  LogOut,
+  ChevronDown,
+} from "lucide-react";
+import { toast } from "sonner";
+import { useAppSelector, useAppDispatch } from "@/redux/hooks";
+import {
+  selectCurrentUser,
+  selectIsAuthenticated,
+  logout as logoutAction,
+} from "@/redux/slices/authSlice";
+import { useLogoutMutation } from "@/redux/api/authApi";
 import svgPaths from "../imports/svg-rxuz1d5mj8";
 
 const NAV_LINKS = [
@@ -97,6 +114,113 @@ function Logo({ variant = "dark" }: { variant?: "dark" | "light" }) {
   );
 }
 
+// ─── User Avatar + Dropdown ────────────────────────────────────────────────────
+
+function UserMenu() {
+  const user = useAppSelector(selectCurrentUser);
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const [logoutMutation] = useLogoutMutation();
+
+  // Close on outside click
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  async function handleLogout() {
+    setOpen(false);
+    try {
+      await logoutMutation().unwrap();
+    } catch {
+      // ignore server error; still clear local state
+    }
+    dispatch(logoutAction());
+    toast.success("Logged out successfully");
+    router.push("/");
+  }
+
+  if (!user) return null;
+
+  const initials = user.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors duration-200 border border-transparent hover:border-[#D6DDEB]"
+        aria-label="User menu"
+        aria-expanded={open}
+      >
+        {/* Avatar */}
+        <div className="size-8 rounded-full bg-[#4640DE] flex items-center justify-center text-white text-[12px] font-bold shrink-0">
+          {initials}
+        </div>
+        <span className="hidden sm:block text-[14px] font-semibold text-[#25324B] max-w-[120px] truncate">
+          {user.name}
+        </span>
+        <ChevronDown
+          className={`size-3.5 text-[#515B6F] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 6, scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 top-full mt-1.5 w-52 bg-white rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-[#F0F0F0] overflow-hidden z-50"
+          >
+            {/* User info */}
+            <div className="px-4 py-3 border-b border-[#F0F0F0]">
+              <p className="text-[13px] font-semibold text-[#25324B] truncate">
+                {user.name}
+              </p>
+              <p className="text-[11px] text-[#7C8493] truncate">{user.email}</p>
+              <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider bg-[#F0F0FF] text-[#4640DE] px-2 py-0.5 rounded-full">
+                {user.role}
+              </span>
+            </div>
+
+            {/* Profile link */}
+            <Link
+              href="/profile"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-[#515B6F] hover:bg-[#F8F8FF] hover:text-[#25324B] transition-colors"
+            >
+              <User className="size-3.5 text-[#A8ADB7]" />
+              My Profile
+            </Link>
+
+            {/* Logout */}
+            <button
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] text-red-500 hover:bg-red-50 transition-colors border-t border-[#F0F0F0]"
+            >
+              <LogOut className="size-3.5" />
+              Logout
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 // ─── AppHeader ─────────────────────────────────────────────────────────────────
 
 const AUTH_ROUTES = [
@@ -109,6 +233,7 @@ const AUTH_ROUTES = [
 
 export function AppHeader() {
   const pathname = usePathname();
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
   const [scrolled, setScrolled] = useState(() =>
     typeof window !== "undefined" ? window.scrollY > 8 : false,
   );
@@ -139,14 +264,14 @@ export function AppHeader() {
     };
   }, [mobileOpen]);
 
-  // Hide header on auth pages (they have their own full-page layouts)
   if (isAuthPage) return null;
+
   return (
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "bg-white/95 backdrop-blur-md  shadow-[0_1px_20px_rgba(0,0,0,0.06)]"
+            ? "bg-white/95 backdrop-blur-md shadow-[0_1px_20px_rgba(0,0,0,0.06)]"
             : "bg-white"
         }`}
         role="banner"
@@ -175,7 +300,6 @@ export function AppHeader() {
                     aria-current={isActive ? "page" : undefined}
                   >
                     {label}
-                    {/* Animated underline for active */}
                     <motion.span
                       className="absolute bottom-0 left-4 right-4 h-[2px] rounded-full bg-[#4640DE]"
                       initial={false}
@@ -183,14 +307,9 @@ export function AppHeader() {
                         scaleX: isActive ? 1 : 0,
                         opacity: isActive ? 1 : 0,
                       }}
-                      transition={{
-                        type: "spring",
-                        bounce: 0.2,
-                        duration: 0.35,
-                      }}
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.35 }}
                       style={{ transformOrigin: "left" }}
                     />
-                    {/* Hover bg fill */}
                     {!isActive && (
                       <span className="absolute inset-0 rounded-lg bg-gray-50 opacity-0 hover:opacity-100 transition-opacity duration-200 -z-10" />
                     )}
@@ -200,23 +319,27 @@ export function AppHeader() {
             </nav>
           </div>
 
-          {/* Desktop Auth */}
+          {/* Desktop Auth / User */}
           <div className="hidden lg:flex items-center gap-4 h-full">
-            <Link
-              href="/signin"
-              className="px-6 py-3 font-['Epilogue',sans-serif] font-bold text-[#4640DE] text-[16px] hover:bg-[#F0F0FF] rounded transition-colors duration-200"
-              aria-label="Log in to your account"
-            >
-              Login
-            </Link>
-            <div aria-hidden="true" className="w-px h-12 bg-[#D6DDEB]" />
-            <Link
-              href="/signup"
-              className="px-6 py-3 bg-[#4640DE] font-['Epilogue',sans-serif] font-bold text-white text-[16px] hover:bg-[#3530C9] transition-all duration-200 hover:shadow-[0_4px_14px_rgba(70,64,222,0.35)] active:scale-[0.97]"
-              aria-label="Create a new account"
-            >
-              Sign Up
-            </Link>
+            {isAuthenticated ? (
+              <UserMenu />
+            ) : (
+              <>
+                <Link
+                  href="/signin"
+                  className="px-6 py-3 font-['Epilogue',sans-serif] font-bold text-[#4640DE] text-[16px] hover:bg-[#F0F0FF] rounded transition-colors duration-200"
+                >
+                  Login
+                </Link>
+                <div aria-hidden="true" className="w-px h-12 bg-[#D6DDEB]" />
+                <Link
+                  href="/signup"
+                  className="px-6 py-3 bg-[#4640DE] font-['Epilogue',sans-serif] font-bold text-white text-[16px] hover:bg-[#3530C9] transition-all duration-200 hover:shadow-[0_4px_14px_rgba(70,64,222,0.35)] active:scale-[0.97]"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -225,9 +348,8 @@ export function AppHeader() {
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={mobileOpen}
-            aria-controls="mobile-nav"
           >
-            <Menu className="w-5 h-5 text-[#25324B]" aria-hidden="true" />
+            <Menu className="w-5 h-5 text-[#25324B]" />
           </button>
         </div>
       </header>
@@ -236,7 +358,6 @@ export function AppHeader() {
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               key="backdrop"
               initial={{ opacity: 0 }}
@@ -245,10 +366,8 @@ export function AppHeader() {
               transition={{ duration: 0.2 }}
               className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-[60] lg:hidden"
               onClick={() => setMobileOpen(false)}
-              aria-hidden="true"
             />
 
-            {/* Drawer */}
             <motion.div
               key="drawer"
               id="mobile-nav"
@@ -261,19 +380,17 @@ export function AppHeader() {
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
               className="fixed right-0 top-0 bottom-0 w-[300px] bg-white z-[70] shadow-2xl flex flex-col lg:hidden"
             >
-              {/* Drawer Header */}
               <div className="flex items-center justify-between px-5 h-[78px] border-b border-[#D6DDEB] flex-shrink-0">
                 <Logo variant="dark" />
                 <button
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close navigation menu"
-                  className="p-2 rounded-full border border-[#D6DDEB] text-[#515B6F] hover:bg-gray-100 hover:text-[#25324B] transition-colors duration-200"
+                  className="p-2 rounded-full border border-[#D6DDEB] text-[#515B6F] hover:bg-gray-100 transition-colors duration-200"
                 >
-                  <X className="w-5 h-5" aria-hidden="true" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Drawer Nav */}
               <nav
                 className="flex-1 overflow-y-auto px-4 py-5 space-y-1"
                 aria-label="Mobile navigation"
@@ -308,7 +425,6 @@ export function AppHeader() {
                           >
                             <Icon
                               className={`w-4 h-4 ${isActive ? "text-[#4640DE]" : "text-[#515B6F] group-hover:text-[#25324B]"}`}
-                              aria-hidden="true"
                             />
                           </div>
                           <span>{label}</span>
@@ -317,9 +433,8 @@ export function AppHeader() {
                           className={`w-4 h-4 flex-shrink-0 transition-all duration-200 ${
                             isActive
                               ? "text-[#4640DE]"
-                              : "text-gray-300 group-hover:text-gray-400 group-hover:translate-x-0.5"
+                              : "text-gray-300 group-hover:text-gray-400"
                           }`}
-                          aria-hidden="true"
                         />
                       </Link>
                     </motion.div>
@@ -327,32 +442,92 @@ export function AppHeader() {
                 })}
               </nav>
 
-              {/* Drawer Footer */}
+              {/* Mobile footer: auth or user info */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.3 }}
                 className="p-5 border-t border-[#D6DDEB] flex-shrink-0 space-y-3"
               >
-                <Link
-                  href="/signin"
-                  onClick={() => setMobileOpen(false)}
-                  className="block w-full py-3 font-['Epilogue',sans-serif] font-bold text-[#4640DE] text-[16px] border border-[#4640DE]/30 rounded hover:bg-[#F0F0FF] transition-all duration-200 text-center"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileOpen(false)}
-                  className="block w-full py-3 bg-[#4640DE] font-['Epilogue',sans-serif] font-bold text-white text-[16px] hover:bg-[#3530C9] transition-all duration-200 hover:shadow-[0_4px_14px_rgba(70,64,222,0.35)] text-center"
-                >
-                  Sign Up
-                </Link>
+                {isAuthenticated ? (
+                  <MobileUserSection onClose={() => setMobileOpen(false)} />
+                ) : (
+                  <>
+                    <Link
+                      href="/signin"
+                      onClick={() => setMobileOpen(false)}
+                      className="block w-full py-3 font-['Epilogue',sans-serif] font-bold text-[#4640DE] text-[16px] border border-[#4640DE]/30 rounded hover:bg-[#F0F0FF] transition-all duration-200 text-center"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={() => setMobileOpen(false)}
+                      className="block w-full py-3 bg-[#4640DE] font-['Epilogue',sans-serif] font-bold text-white text-[16px] hover:bg-[#3530C9] transition-all duration-200 text-center"
+                    >
+                      Sign Up
+                    </Link>
+                  </>
+                )}
               </motion.div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+// ─── Mobile User Section ───────────────────────────────────────────────────────
+
+function MobileUserSection({ onClose }: { onClose: () => void }) {
+  const user = useAppSelector(selectCurrentUser);
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const [logoutMutation] = useLogoutMutation();
+
+  async function handleLogout() {
+    onClose();
+    try {
+      await logoutMutation().unwrap();
+    } catch {
+      // ignore
+    }
+    dispatch(logoutAction());
+    toast.success("Logged out successfully");
+    router.push("/");
+  }
+
+  if (!user) return null;
+
+  const initials = user.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+
+  return (
+    <div className="space-y-2">
+      {/* User info card */}
+      <div className="flex items-center gap-3 px-3 py-2.5 bg-[#F8F8FF] rounded-xl">
+        <div className="size-9 rounded-full bg-[#4640DE] flex items-center justify-center text-white text-[12px] font-bold shrink-0">
+          {initials}
+        </div>
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold text-[#25324B] truncate">
+            {user.name}
+          </p>
+          <p className="text-[11px] text-[#7C8493] truncate">{user.email}</p>
+        </div>
+      </div>
+      <button
+        onClick={handleLogout}
+        className="w-full flex items-center justify-center gap-2 py-2.5 text-[14px] font-semibold text-red-500 border border-red-200 rounded-lg hover:bg-red-50 transition-colors"
+      >
+        <LogOut className="size-4" />
+        Logout
+      </button>
+    </div>
   );
 }

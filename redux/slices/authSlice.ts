@@ -1,13 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import Cookies from "js-cookie";
-import { authApi } from "../api/authApi";
-import { userApi, User } from "../api/userApi";
-import { resetRefreshState } from "@/lib/axiosBaseQuery";
+import { authApi, AuthUser } from "../api/authApi";
+import { resetRefreshState, tokenStorage } from "@/lib/axiosBaseQuery";
 
 interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
   accessToken: string | null;
-  refreshToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   error: string | null;
@@ -15,13 +12,17 @@ interface AuthState {
 }
 
 const initialState: AuthState = {
-  user: null,
-  accessToken:
-    typeof window !== "undefined" ? Cookies.get("accessToken") || null : null,
-  refreshToken:
-    typeof window !== "undefined" ? Cookies.get("refreshToken") || null : null,
-  isAuthenticated:
-    typeof window !== "undefined" ? !!Cookies.get("accessToken") : false,
+  user: (() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const s = localStorage.getItem("authUser");
+      return s ? (JSON.parse(s) as AuthUser) : null;
+    } catch {
+      return null;
+    }
+  })(),
+  accessToken: tokenStorage.getAccess(),
+  isAuthenticated: !!tokenStorage.getAccess(),
   isLoading: false,
   error: null,
   pendingVerificationEmail: null,
@@ -34,34 +35,26 @@ const authSlice = createSlice({
     setCredentials: (
       state,
       action: PayloadAction<{
-        user?: User;
+        user?: AuthUser;
         accessToken: string;
-        refreshToken: string;
+        refreshToken?: string;
       }>,
     ) => {
       const { user, accessToken, refreshToken } = action.payload;
       if (user) {
         state.user = user;
+        try {
+          localStorage.setItem("authUser", JSON.stringify(user));
+        } catch {}
       }
       state.accessToken = accessToken;
-      state.refreshToken = refreshToken;
       state.isAuthenticated = true;
       state.error = null;
-
-      // Store tokens in cookies
-      Cookies.set("accessToken", accessToken, {
-        expires: 1, // 1 day
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-      });
-      Cookies.set("refreshToken", refreshToken, {
-        expires: 7, // 7 days
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-      });
+      tokenStorage.setAccess(accessToken);
+      if (refreshToken) tokenStorage.setRefresh(refreshToken);
     },
 
-    setUser: (state, action: PayloadAction<User>) => {
+    setUser: (state, action: PayloadAction<AuthUser>) => {
       state.user = action.payload;
     },
 
@@ -79,14 +72,13 @@ const authSlice = createSlice({
     logout: (state) => {
       state.user = null;
       state.accessToken = null;
-      state.refreshToken = null;
       state.isAuthenticated = false;
       state.error = null;
       state.pendingVerificationEmail = null;
-
-      // Remove cookies
-      Cookies.remove("accessToken");
-      Cookies.remove("refreshToken");
+      tokenStorage.clear();
+      try {
+        localStorage.removeItem("authUser");
+      } catch {}
     },
 
     clearError: (state) => {
@@ -94,56 +86,37 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Handle login success
+    // ── Login ──────────────────────────────────────────────────────────────
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
       (state, action) => {
-        // Reset refresh state on successful login
         resetRefreshState();
-
-        // Handle both wrapped (TransformInterceptor) and direct response formats
-        const payload = action.payload;
-        const data = payload.data || payload;
-        const { user, accessToken, refreshToken } = data;
-
+        const payload = action.payload.data as {
+          user: AuthUser;
+          accessToken: string;
+          refreshToken: string;
+        };
+        const { user, accessToken, refreshToken } = payload;
         if (user) {
-          state.user = user as unknown as User;
+          state.user = user;
+          try {
+            localStorage.setItem("authUser", JSON.stringify(user));
+          } catch {}
         }
         if (accessToken) {
           state.accessToken = accessToken;
+          tokenStorage.setAccess(accessToken);
         }
-        if (refreshToken) {
-          state.refreshToken = refreshToken;
-        }
+        if (refreshToken) tokenStorage.setRefresh(refreshToken);
         state.isAuthenticated = true;
         state.error = null;
         state.isLoading = false;
-
-        // Cookies are now set by the backend, but we can also set them here for redundancy
-        if (accessToken) {
-          Cookies.set("accessToken", accessToken, {
-            expires: 1,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-          });
-        }
-        if (refreshToken) {
-          Cookies.set("refreshToken", refreshToken, {
-            expires: 7,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-          });
-        }
       },
     );
-
-    // Handle login pending
     builder.addMatcher(authApi.endpoints.login.matchPending, (state) => {
       state.isLoading = true;
       state.error = null;
     });
-
-    // Handle login error
     builder.addMatcher(
       authApi.endpoints.login.matchRejected,
       (state, action) => {
@@ -154,27 +127,20 @@ const authSlice = createSlice({
       },
     );
 
-    // Handle register success - set pending verification email
+    // ── Register ───────────────────────────────────────────────────────────
     builder.addMatcher(
       authApi.endpoints.register.matchFulfilled,
       (state, action) => {
         state.isLoading = false;
-        // Email is in the original request
         const email = (action.meta.arg as { originalArgs: { email: string } })
           .originalArgs?.email;
-        if (email) {
-          state.pendingVerificationEmail = email;
-        }
+        if (email) state.pendingVerificationEmail = email;
       },
     );
-
-    // Handle register pending
     builder.addMatcher(authApi.endpoints.register.matchPending, (state) => {
       state.isLoading = true;
       state.error = null;
     });
-
-    // Handle register error
     builder.addMatcher(
       authApi.endpoints.register.matchRejected,
       (state, action) => {
@@ -185,147 +151,49 @@ const authSlice = createSlice({
       },
     );
 
-    // Handle verify email success
+    // ── Verify Email ───────────────────────────────────────────────────────
     builder.addMatcher(
       authApi.endpoints.verifyEmail.matchFulfilled,
       (state, action) => {
-        // Reset refresh state on successful verification/login
-        resetRefreshState();
-
-        // Handle both wrapped (TransformInterceptor) and direct response formats
-        const payload = action.payload;
-        const data = payload.data || payload;
-        const { user, accessToken, refreshToken } = data;
-
+        const { user } = action.payload.data;
         if (user) {
-          state.user = user as unknown as User;
-        }
-        if (accessToken) {
-          state.accessToken = accessToken;
-        }
-        if (refreshToken) {
-          state.refreshToken = refreshToken;
+          state.user = user;
+          try {
+            localStorage.setItem("authUser", JSON.stringify(user));
+          } catch {}
         }
         state.isAuthenticated = true;
         state.pendingVerificationEmail = null;
         state.error = null;
         state.isLoading = false;
-
-        // Cookies are set by the backend, but we can also set them here for redundancy
-        if (accessToken) {
-          Cookies.set("accessToken", accessToken, {
-            expires: 1,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-          });
-        }
-        if (refreshToken) {
-          Cookies.set("refreshToken", refreshToken, {
-            expires: 7,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-          });
-        }
       },
     );
 
-    // Handle refresh token success
-    builder.addMatcher(
-      authApi.endpoints.refreshToken.matchFulfilled,
-      (state, action) => {
-        // Handle both wrapped (TransformInterceptor) and direct response formats
-        const payload = action.payload;
-        const data = (payload as any).data || payload;
-        const { accessToken, refreshToken } = data;
-
-        if (accessToken) {
-          state.accessToken = accessToken;
-        }
-        if (refreshToken) {
-          state.refreshToken = refreshToken;
-        }
-
-        // Update cookies
-        if (accessToken) {
-          Cookies.set("accessToken", accessToken, {
-            expires: 1,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-          });
-        }
-        if (refreshToken) {
-          Cookies.set("refreshToken", refreshToken, {
-            expires: 7,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-          });
-        }
-      },
-    );
-
-    // Handle logout success
+    // ── Logout ─────────────────────────────────────────────────────────────
     builder.addMatcher(authApi.endpoints.logout.matchFulfilled, (state) => {
       state.user = null;
       state.accessToken = null;
-      state.refreshToken = null;
       state.isAuthenticated = false;
       state.error = null;
-
-      // Remove cookies
-      Cookies.remove("accessToken");
-      Cookies.remove("refreshToken");
+      tokenStorage.clear();
+      try {
+        localStorage.removeItem("authUser");
+      } catch {}
     });
 
-    // Handle getCurrentUser success
+    // ── Refresh Token ──────────────────────────────────────────────────────
     builder.addMatcher(
-      userApi.endpoints.getCurrentUser.matchFulfilled,
+      authApi.endpoints.refreshToken.matchFulfilled,
       (state, action) => {
-        state.user = action.payload;
-        state.isAuthenticated = true;
-        state.isLoading = false;
-      },
-    );
-
-    // Handle getCurrentUser pending
-    builder.addMatcher(
-      userApi.endpoints.getCurrentUser.matchPending,
-      (state) => {
-        state.isLoading = true;
-      },
-    );
-
-    // Handle getCurrentUser error (token invalid)
-    builder.addMatcher(
-      userApi.endpoints.getCurrentUser.matchRejected,
-      (state, action) => {
-        state.isLoading = false;
-        // If unauthorized, clear auth state
-        if ((action.payload as { status?: number })?.status === 401) {
-          state.user = null;
-          state.accessToken = null;
-          state.refreshToken = null;
-          state.isAuthenticated = false;
-          Cookies.remove("accessToken");
-          Cookies.remove("refreshToken");
+        const { accessToken, refreshToken } = action.payload.data;
+        if (accessToken) {
+          state.accessToken = accessToken;
+          state.isAuthenticated = true;
+          tokenStorage.setAccess(accessToken);
         }
-      },
-    );
-
-    // Handle updateProfile success
-    builder.addMatcher(
-      userApi.endpoints.updateProfile.matchFulfilled,
-      (state, action) => {
-        if (state.user) {
-          state.user.profile = action.payload;
+        if (refreshToken) {
+          tokenStorage.setRefresh(refreshToken);
         }
-      },
-    );
-
-    // Handle updateUsername success
-    builder.addMatcher(
-      userApi.endpoints.updateUsername.matchFulfilled,
-      (state, action) => {
-        state.user = action.payload;
       },
     );
   },
@@ -342,7 +210,7 @@ export const {
 
 export default authSlice.reducer;
 
-// Selectors
+// ─── Selectors ────────────────────────────────────────────────────────────────
 export const selectCurrentUser = (state: { auth: AuthState }) =>
   state.auth.user;
 export const selectIsAuthenticated = (state: { auth: AuthState }) =>

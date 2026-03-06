@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { MailCheck, ArrowRight, RefreshCw } from "lucide-react";
+import { MailCheck, ArrowRight, RefreshCw, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
   useVerifyEmailMutation,
@@ -24,7 +24,7 @@ export default function VerifyEmailPage() {
   const [verify, { isLoading }] = useVerifyEmailMutation();
   const [resend, { isLoading: isResending }] = useResendVerificationMutation();
 
-  const [digits, setDigits] = useState<string[]>(Array(CODE_LENGTH).fill(""));
+  const [chars, setChars] = useState<string[]>(Array(CODE_LENGTH).fill(""));
   const [countdown, setCountdown] = useState(RESEND_COOLDOWN);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -40,25 +40,38 @@ export default function VerifyEmailPage() {
     inputRefs.current[0]?.focus();
   }, []);
 
-  const handleDigitChange = useCallback(
+  // Accept A-Z and 0-9, auto-uppercase (e.g. C01FBE format)
+  const handleCharChange = useCallback(
     (idx: number, val: string) => {
-      const char = val.replace(/\D/g, "").slice(-1);
-      const next = [...digits];
+      const char = val
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toUpperCase()
+        .slice(-1);
+      const next = [...chars];
       next[idx] = char;
-      setDigits(next);
+      setChars(next);
       if (char && idx < CODE_LENGTH - 1) {
         inputRefs.current[idx + 1]?.focus();
       }
     },
-    [digits],
+    [chars],
   );
 
   function handleKeyDown(
     idx: number,
     e: React.KeyboardEvent<HTMLInputElement>,
   ) {
-    if (e.key === "Backspace" && !digits[idx] && idx > 0) {
+    if (e.key === "Backspace" && !chars[idx] && idx > 0) {
       inputRefs.current[idx - 1]?.focus();
+    }
+    // Arrow navigation
+    if (e.key === "ArrowLeft" && idx > 0) {
+      e.preventDefault();
+      inputRefs.current[idx - 1]?.focus();
+    }
+    if (e.key === "ArrowRight" && idx < CODE_LENGTH - 1) {
+      e.preventDefault();
+      inputRefs.current[idx + 1]?.focus();
     }
   }
 
@@ -66,22 +79,24 @@ export default function VerifyEmailPage() {
     e.preventDefault();
     const pasted = e.clipboardData
       .getData("text")
-      .replace(/\D/g, "")
+      .replace(/[^A-Za-z0-9]/g, "")
+      .toUpperCase()
       .slice(0, CODE_LENGTH);
-    const next = [...digits];
+    const next = [...chars];
     pasted.split("").forEach((c, i) => {
       next[i] = c;
     });
-    setDigits(next);
+    setChars(next);
     const focusIdx = Math.min(pasted.length, CODE_LENGTH - 1);
     inputRefs.current[focusIdx]?.focus();
   }
 
-  const code = digits.join("");
+  const code = chars.join("");
+  const isComplete = code.length === CODE_LENGTH;
 
   async function handleVerify() {
-    if (code.length < CODE_LENGTH) {
-      toast.error("Please enter the full 6-digit code");
+    if (!isComplete) {
+      toast.error("Please enter the full 6-character code");
       return;
     }
     if (!email) {
@@ -98,7 +113,7 @@ export default function VerifyEmailPage() {
         (err as { data?: { message?: string } })?.data?.message ||
         "Invalid or expired code. Please try again.";
       toast.error(msg);
-      setDigits(Array(CODE_LENGTH).fill(""));
+      setChars(Array(CODE_LENGTH).fill(""));
       inputRefs.current[0]?.focus();
     }
   }
@@ -109,63 +124,105 @@ export default function VerifyEmailPage() {
       await resend({ email }).unwrap();
       toast.success("New verification code sent!");
       setCountdown(RESEND_COOLDOWN);
+      setChars(Array(CODE_LENGTH).fill(""));
+      inputRefs.current[0]?.focus();
     } catch {
       toast.error("Failed to resend. Please try again.");
     }
   }
 
   return (
-    <div className="min-h-screen flex font-['Epilogue',sans-serif] bg-white">
-      {/* Left - Form Panel*/}
-      <div className="flex-1 flex items-center justify-center px-6 py-10 overflow-y-auto">
+    <div className="min-h-screen flex overflow-hidden font-['Epilogue',sans-serif]">
+      {/* ── Left – Form Panel ──────────────────────────────────────────── */}
+      <main
+        className="flex-1 min-w-0 flex items-center justify-center px-6 py-12 overflow-y-auto bg-[#F8F9FF]"
+        id="main-content"
+      >
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="w-full max-w-105"
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="w-full max-w-[420px]"
         >
-          {/* Logo */}
-          <div className="mb-10">
+          <div className="mb-9">
             <AuthLogo variant="dark" />
           </div>
 
-          {/* Icon badge */}
-          <div className="size-14 bg-[#F0F0FF] rounded-2xl flex items-center justify-center mb-6">
+          <div
+            className="size-14 bg-[#F0F0FF] rounded-2xl flex items-center justify-center mb-6"
+            aria-hidden="true"
+          >
             <MailCheck className="size-7 text-[#4640DE]" />
           </div>
 
-          <h1 className="text-[28px] font-semibold text-[#25324B] leading-tight mb-2">
-            Verify your email
-          </h1>
-          <p className="text-[14px] text-[#515B6F] mb-8 leading-relaxed">
-            We sent a 6-digit code to{" "}
-            <span className="font-medium text-[#25324B]">
-              {email || "your email"}
+          <div className="mb-7">
+            <h1 className="text-[26px] font-semibold text-[#25324B] leading-tight mb-1.5">
+              Verify your email
+            </h1>
+            <p className="text-[14px] text-[#515B6F] leading-relaxed">
+              We sent a 6-character code to{" "}
+              <span className="font-semibold text-[#25324B]">
+                {email || "your email"}
+              </span>
+              . Enter it below to activate your account.
+            </p>
+          </div>
+
+          {/* Code format hint */}
+          <div className="mb-4 flex items-center gap-2">
+            <span className="text-[12px] text-[#8C96AC]">Format:</span>
+            <span className="font-mono text-[13px] font-semibold tracking-[0.2em] text-[#4640DE] bg-[#F0F0FF] px-2 py-0.5 rounded-md">
+              C 0 1 F B E
             </span>
-            . Enter it below to activate your account.
-          </p>
+            <span className="text-[12px] text-[#8C96AC]">
+              letters &amp; numbers
+            </span>
+          </div>
 
           {/* OTP Inputs */}
-          <div className="flex gap-2.5 mb-8">
-            {digits.map((d, i) => (
+          <div
+            className="flex gap-3 mb-6 justify-center"
+            role="group"
+            aria-label="Verification code, 6 characters"
+          >
+            {chars.map((c, i) => (
               <input
                 key={i}
                 ref={(el) => {
                   inputRefs.current[i] = el;
                 }}
                 type="text"
-                inputMode="numeric"
-                maxLength={1}
-                value={d}
-                onChange={(e) => handleDigitChange(i, e.target.value)}
+                inputMode="text"
+                maxLength={2}
+                value={c}
+                onChange={(e) => handleCharChange(i, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
                 onPaste={handlePaste}
-                aria-label={`Digit ${i + 1}`}
+                onFocus={(e) => e.target.select()}
+                aria-label={`Character ${i + 1} of ${CODE_LENGTH}`}
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
                 className={[
-                  "flex-1 h-14 text-center text-[20px] font-semibold text-[#25324B] rounded border transition-colors bg-white focus:outline-none",
-                  d ? "border-[#4640DE] bg-[#F0F0FF]" : "border-[#D6DDEB]",
-                  "focus:border-[#4640DE] focus:ring-1 focus:ring-[#4640DE]",
+                  "w-[52px] h-[60px] text-center font-mono text-[22px] font-bold tracking-wide",
+                  "rounded-xl border transition-all duration-150 outline-none bg-white",
+                  "focus-visible:ring-2 focus-visible:ring-offset-0 uppercase",
+                  c
+                    ? "border-[#4640DE] text-[#4640DE] bg-[#F0F0FF] focus-visible:ring-[#4640DE]/30"
+                    : "border-[#D6DDEB] text-[#25324B] hover:border-[#B0B8CC] focus-visible:ring-[#4640DE]/30 focus-visible:border-[#4640DE]",
                 ].join(" ")}
+              />
+            ))}
+          </div>
+
+          {/* Progress dots */}
+          <div className="flex gap-1.5 justify-center mb-7" aria-hidden="true">
+            {chars.map((c, i) => (
+              <div
+                key={i}
+                className={`h-1.5 rounded-full transition-all duration-200 ${
+                  c ? "w-5 bg-[#4640DE]" : "w-1.5 bg-[#D6DDEB]"
+                }`}
               />
             ))}
           </div>
@@ -173,25 +230,33 @@ export default function VerifyEmailPage() {
           {/* Verify button */}
           <motion.button
             onClick={handleVerify}
-            disabled={isLoading || code.length < CODE_LENGTH}
+            disabled={isLoading || !isComplete}
             whileTap={{ scale: 0.98 }}
-            className="w-full h-12 bg-[#4640DE] hover:bg-[#3530C9] disabled:opacity-60 text-white text-[15px] font-semibold rounded flex items-center justify-center gap-2 transition-colors"
+            className="w-full h-[52px] bg-[#4640DE] hover:bg-[#3530C9] disabled:opacity-50 disabled:cursor-not-allowed text-white text-[15px] font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors shadow-md shadow-[#4640DE]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4640DE] focus-visible:ring-offset-2"
           >
             {isLoading ? (
-              <span className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <>
+                <span
+                  className="size-5 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">Verifying…</span>
+                Verifying…
+              </>
             ) : (
               <>
-                Verify Email <ArrowRight className="size-4" />
+                Verify Email
+                <ArrowRight className="size-4" aria-hidden="true" />
               </>
             )}
           </motion.button>
 
           {/* Resend */}
-          <div className="text-center mt-6">
+          <div className="text-center mt-6" aria-live="polite">
             {countdown > 0 ? (
               <p className="text-[14px] text-[#515B6F]">
                 Resend code in{" "}
-                <span className="font-semibold text-[#25324B]">
+                <span className="font-semibold text-[#25324B] tabular-nums">
                   {countdown}s
                 </span>
               </p>
@@ -199,12 +264,13 @@ export default function VerifyEmailPage() {
               <button
                 onClick={handleResend}
                 disabled={isResending}
-                className="inline-flex items-center gap-1.5 text-[14px] text-[#4640DE] font-medium hover:underline disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 text-[14px] text-[#4640DE] font-medium hover:underline disabled:opacity-60 focus-visible:outline-none focus-visible:underline"
               >
                 <RefreshCw
                   className={`size-3.5 ${isResending ? "animate-spin" : ""}`}
+                  aria-hidden="true"
                 />
-                Resend verification code
+                {isResending ? "Sending…" : "Resend verification code"}
               </button>
             )}
           </div>
@@ -213,56 +279,71 @@ export default function VerifyEmailPage() {
             Wrong email?{" "}
             <Link
               href="/signup"
-              className="text-[#4640DE] font-semibold hover:underline"
+              className="text-[#4640DE] font-semibold hover:underline focus-visible:outline-none focus-visible:underline"
             >
               Go back
             </Link>
           </p>
         </motion.div>
-      </div>
+      </main>
 
-      {/* Right - Brand Panel */}
-      <div className="hidden lg:flex w-[45%] bg-[#4640DE] flex-col items-center justify-center relative overflow-hidden px-12">
-        <div className="absolute -top-32 -right-32 size-96 rounded-full bg-white/5 pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 size-72 rounded-full bg-white/5 pointer-events-none" />
+      {/* ── Right – Brand Panel ────────────────────────────────────────── */}
+      <aside
+        className="hidden lg:flex shrink-0 w-[45%] bg-[#4640DE] flex-col items-center justify-center relative overflow-hidden px-14"
+        aria-hidden="true"
+      >
+        <div
+          className="absolute inset-0 opacity-10 pointer-events-none"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle, white 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+        <div className="absolute -top-28 -right-28 size-80 rounded-full bg-white/10 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 size-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />
 
         <motion.div
           initial={{ opacity: 0, x: 30 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, delay: 0.15, ease: "easeOut" }}
+          transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
           className="relative z-10 text-center"
         >
-          <div className="size-20 bg-white/10 rounded-3xl flex items-center justify-center mx-auto mb-6">
-            <MailCheck className="size-10 text-white" />
+          <div className="size-20 bg-white/10 border border-white/10 rounded-3xl flex items-center justify-center mx-auto mb-6">
+            <ShieldCheck className="size-10 text-white" />
           </div>
-          <h2 className="text-[32px] font-['Clash_Display',sans-serif] font-semibold text-white leading-tight mb-4">
+          <h2 className="text-[32px] font-['Clash_Display',sans-serif] font-semibold text-white leading-[1.15] mb-4">
             Almost there!
           </h2>
-          <p className="text-[15px] text-white/75 max-w-70 mx-auto leading-relaxed">
+          <p className="text-[15px] text-white/70 max-w-[280px] mx-auto leading-relaxed mb-8">
             Email verification keeps your account secure and ensures you receive
-            important job alerts directly in your inbox.
+            important job alerts.
           </p>
 
-          {/* Tips */}
-          <div className="mt-8 bg-white/10 rounded-xl p-4 text-left">
-            <p className="text-[12px] text-white/60 font-medium uppercase tracking-wide mb-2">
+          {/* Tips card */}
+          <div className="bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-left">
+            <p className="text-[11px] text-white/50 font-semibold uppercase tracking-widest mb-3">
               Didn&apos;t receive it?
             </p>
-            <ul className="space-y-1.5">
+            <ul className="space-y-2">
               {[
                 "Check your spam / junk folder",
                 "Make sure you used the correct email",
                 "Wait a moment — it can take 1–2 min",
+                "Use the resend button after 60 seconds",
               ].map((tip) => (
-                <li key={tip} className="text-[13px] text-white/70 flex gap-2">
-                  <span className="text-white/40">•</span>
+                <li
+                  key={tip}
+                  className="text-[13px] text-white/70 flex gap-2.5"
+                >
+                  <span className="text-white/30 mt-px">•</span>
                   {tip}
                 </li>
               ))}
             </ul>
           </div>
         </motion.div>
-      </div>
+      </aside>
     </div>
   );
 }
