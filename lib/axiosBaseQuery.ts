@@ -75,7 +75,12 @@ axiosInstance.interceptors.request.use(
 
     // Proactive refresh: no access token but refresh token is available.
     // Skip for the refresh-token endpoint itself to prevent double-rotation.
-    if (!token && tokenStorage.getRefresh() && !refreshFailed && !config.url?.includes('refresh-token')) {
+    if (
+      !token &&
+      tokenStorage.getRefresh() &&
+      !refreshFailed &&
+      !config.url?.includes("refresh-token")
+    ) {
       if (isRefreshing) {
         // Another refresh is already in flight — wait for it to finish
         token = await new Promise<string | null>((resolve, reject) => {
@@ -135,7 +140,11 @@ axiosInstance.interceptors.response.use(
       _retry?: boolean;
     };
 
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('refresh-token')) {
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes("refresh-token")
+    ) {
       if (refreshFailed) return Promise.reject(error);
 
       if (isRefreshing) {
