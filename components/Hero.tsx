@@ -159,7 +159,7 @@ export function Hero() {
                     <input
                       type="text"
                       placeholder="Job title or keyword"
-                      className="flex-1 outline-none font-['Epilogue',sans-serif] text-[16px] placeholder:text-[#7c8493] placeholder:opacity-50 bg-transparent"
+                      className="flex-1 outline-none font-['Epilogue',sans-serif] text-[16px] text-[#25324B] placeholder:text-[#7c8493] placeholder:opacity-50 bg-transparent"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       onKeyDown={handleKeyDown}
