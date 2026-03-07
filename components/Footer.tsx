@@ -172,7 +172,7 @@ export function Footer() {
           grid columns at desktop but a 2-col sub-grid on mobile.
         */}
         <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr_1fr_2fr] lg:gap-x-20 gap-y-10 mb-12 lg:mb-14">
-          {/* ── 1. Brand ── */}
+          {/*      1. Brand      */}
           <div>
             <Link
               href="/"
@@ -258,7 +258,7 @@ export function Footer() {
           </div>
 
           {/*
-            ── 2+3. About & Resources ──
+                 2+3. About & Resources     
             Mobile:  2-col grid side by side
             Desktop: lg:contents → each child becomes its own grid column
           */}
@@ -302,7 +302,7 @@ export function Footer() {
             </div>
           </div>
 
-          {/* ── 4. Newsletter ── */}
+          {/*      4. Newsletter      */}
           <div>
             <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[16px] mb-3">
               Get job notifications
@@ -314,7 +314,7 @@ export function Footer() {
           </div>
         </div>
 
-        {/* ── Bottom bar ── */}
+        {/*      Bottom bar      */}
         <div className="border-t border-white/10 pt-8">
           {/* Desktop: copyright left + icons right */}
           <div className="hidden sm:flex items-center justify-between gap-4">

@@ -29,7 +29,7 @@ const NAV_LINKS = [
   { href: "/companies", label: "Browse Companies", icon: Building2 },
 ];
 
-// ─── Logo ──────────────────────────────────────────────────────────────────────
+//     Logo        ─
 
 function Logo({ variant = "dark" }: { variant?: "dark" | "light" }) {
   const textColor = variant === "dark" ? "text-[#25324B]" : "text-white";
@@ -114,7 +114,7 @@ function Logo({ variant = "dark" }: { variant?: "dark" | "light" }) {
   );
 }
 
-// ─── User Avatar + Dropdown ────────────────────────────────────────────────────
+//     User Avatar + Dropdown
 
 function UserMenu() {
   const user = useAppSelector(selectCurrentUser);
@@ -190,7 +190,9 @@ function UserMenu() {
               <p className="text-[13px] font-semibold text-[#25324B] truncate">
                 {user.name}
               </p>
-              <p className="text-[11px] text-[#7C8493] truncate">{user.email}</p>
+              <p className="text-[11px] text-[#7C8493] truncate">
+                {user.email}
+              </p>
               <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider bg-[#F0F0FF] text-[#4640DE] px-2 py-0.5 rounded-full">
                 {user.role}
               </span>
@@ -221,7 +223,7 @@ function UserMenu() {
   );
 }
 
-// ─── AppHeader ─────────────────────────────────────────────────────────────────
+//     AppHeader
 
 const AUTH_ROUTES = [
   "/signin",
@@ -307,7 +309,11 @@ export function AppHeader() {
                         scaleX: isActive ? 1 : 0,
                         opacity: isActive ? 1 : 0,
                       }}
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.35 }}
+                      transition={{
+                        type: "spring",
+                        bounce: 0.2,
+                        duration: 0.35,
+                      }}
                       style={{ transformOrigin: "left" }}
                     />
                     {!isActive && (
@@ -478,7 +484,7 @@ export function AppHeader() {
   );
 }
 
-// ─── Mobile User Section ───────────────────────────────────────────────────────
+//     Mobile User Section
 
 function MobileUserSection({ onClose }: { onClose: () => void }) {
   const user = useAppSelector(selectCurrentUser);

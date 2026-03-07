@@ -13,7 +13,7 @@ function DashboardMock() {
         overflow: "hidden",
       }}
     >
-      {/* ── Sidebar ── */}
+      {/*      Sidebar      */}
       <div
         style={{
           width: "106.53px",
@@ -498,7 +498,7 @@ function DashboardMock() {
         </div>
       </div>
 
-      {/* ── Main content ── */}
+      {/*      Main content      */}
       <div
         style={{
           display: "flex",
@@ -1224,7 +1224,7 @@ export function StartPostingCTA() {
   return (
     <>
       {/*
-        ── Desktop (≥ 1280px) ──
+             Desktop (≥ 1280px)     
         The shape container uses left:124px + right:124px (no fixed width) so it
         naturally adapts to any viewport ≥ 1280px.  The SVG scales with
         preserveAspectRatio="none" so the diagonal cuts stretch proportionally.
@@ -1345,7 +1345,7 @@ export function StartPostingCTA() {
         </div>
       </section>
 
-      {/* ── Mobile / Tablet (< 1280px) ── */}
+      {/*      Mobile / Tablet (< 1280px)      */}
       <section className="xl:hidden relative w-full overflow-hidden">
         {/* Clipped blue background — diagonal cuts at top-left and bottom-right */}
         <div

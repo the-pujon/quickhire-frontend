@@ -256,7 +256,7 @@ body {
   color: var(--foreground);
 }
 
-/* ── Utility animations ───────────────────────────────────────────────────── */
+/*      Utility animations             */
 
 @keyframes fade-up {
   from {
@@ -312,19 +312,19 @@ body {
   animation: shimmer 1.5s infinite;
 }
 
-/* ── Page transition ──────────────────────────────────────────────────────── */
+/*      Page transition                */
 .page-enter {
   animation: fade-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ── Glass effect ────────────────────────────────────────────────────────── */
+/*      Glass effect                    */
 .glass {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
 }
 
-/* ── Gradient text ───────────────────────────────────────────────────────── */
+/*      Gradient text               ─ */
 .gradient-text {
   background: linear-gradient(135deg, #4640de 0%, #7b77ff 100%);
   -webkit-background-clip: text;

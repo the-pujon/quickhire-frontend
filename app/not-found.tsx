@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { ArrowLeft, Briefcase, Search, Home } from "lucide-react";
 import { Footer } from "@/components/Footer";
 
-// ─── Floating particle (decorative) ─────────────────────────────────────────
+//     Floating particle (decorative)
 
 function Particle({
   x,
@@ -30,7 +30,7 @@ function Particle({
   );
 }
 
-// ─── Quick-link card ─────────────────────────────────────────────────────────
+//     Quick-link card               ─
 
 function QuickLink({
   href,
@@ -70,14 +70,14 @@ function QuickLink({
   );
 }
 
-// ─── Page ────────────────────────────────────────────────────────────────────
+//     Page
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-[#F8F8FD] flex flex-col">
       <main className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="w-full max-w-lg">
-          {/* ── Illustration area ── */}
+          {/*      Illustration area      */}
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -131,7 +131,7 @@ export default function NotFound() {
             </div>
           </motion.div>
 
-          {/* ── Copy ── */}
+          {/*      Copy      */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -147,7 +147,7 @@ export default function NotFound() {
             </p>
           </motion.div>
 
-          {/* ── Quick links ── */}
+          {/*      Quick links      */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -174,7 +174,7 @@ export default function NotFound() {
             />
           </motion.div>
 
-          {/* ── Back button ── */}
+          {/*      Back button      */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

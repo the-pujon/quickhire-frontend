@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSubmitApplicationMutation } from "@/redux/api/jobBoardApi";
 
-// ─── Shared input class builders ─────────────────────────────────────────────
+//     Shared input class builders   ─
 
 function inputCls(hasError: boolean) {
   return [
@@ -52,7 +52,7 @@ function textareaCls(hasError: boolean) {
   ].join(" ");
 }
 
-// ─── Field wrapper ────────────────────────────────────────────────────────────
+//     Field wrapper                  ─
 
 interface FieldProps {
   id: string;
@@ -121,7 +121,7 @@ function Field({
   );
 }
 
-// ─── Section divider ─────────────────────────────────────────────────────────
+//     Section divider               ─
 
 function SectionLabel({ step, label }: { step: number; label: string }) {
   return (
@@ -139,7 +139,7 @@ function SectionLabel({ step, label }: { step: number; label: string }) {
   );
 }
 
-// ─── Props ────────────────────────────────────────────────────────────────────
+//     Props
 
 export interface ApplicationFormProps {
   jobId: string;
@@ -151,7 +151,7 @@ export interface ApplicationFormProps {
   onHideForm: () => void;
 }
 
-// ─── Main component ───────────────────────────────────────────────────────────
+//     Main component
 
 export default function ApplicationForm({
   jobId,
@@ -215,7 +215,7 @@ export default function ApplicationForm({
   return (
     <div id="apply-form">
       <AnimatePresence mode="wait">
-        {/* ── Success ────────────────────────────────────────────────────────── */}
+        {/*      Success                    */}
         {submitted ? (
           <motion.div
             key="success"
@@ -258,7 +258,7 @@ export default function ApplicationForm({
             </Link>
           </motion.div>
         ) : showForm ? (
-          /* ── Form ─────────────────────────────────────────────────────────── */
+          /*      Form                   */
           <motion.div
             key="form"
             initial={{ opacity: 0, y: 20 }}
@@ -267,7 +267,7 @@ export default function ApplicationForm({
             transition={{ duration: 0.3 }}
             className="bg-white rounded-2xl border border-[#D6DDEB] shadow-sm overflow-hidden"
           >
-            {/* ── Form top band ── */}
+            {/*      Form top band      */}
             <div className="bg-[#25324B] px-6 py-5">
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -304,7 +304,7 @@ export default function ApplicationForm({
               </div>
             </div>
 
-            {/* ── Form body ── */}
+            {/*      Form body      */}
             <form
               onSubmit={handleSubmit}
               noValidate

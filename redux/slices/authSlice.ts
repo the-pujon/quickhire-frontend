@@ -86,7 +86,7 @@ const authSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // ── Login ──────────────────────────────────────────────────────────────
+    //      Login
     builder.addMatcher(
       authApi.endpoints.login.matchFulfilled,
       (state, action) => {
@@ -127,7 +127,7 @@ const authSlice = createSlice({
       },
     );
 
-    // ── Register ───────────────────────────────────────────────────────────
+    //      Register
     builder.addMatcher(
       authApi.endpoints.register.matchFulfilled,
       (state, action) => {
@@ -151,7 +151,7 @@ const authSlice = createSlice({
       },
     );
 
-    // ── Verify Email ───────────────────────────────────────────────────────
+    //      Verify Email
     builder.addMatcher(
       authApi.endpoints.verifyEmail.matchFulfilled,
       (state, action) => {
@@ -169,7 +169,7 @@ const authSlice = createSlice({
       },
     );
 
-    // ── Logout ─────────────────────────────────────────────────────────────
+    //      Logout
     builder.addMatcher(authApi.endpoints.logout.matchFulfilled, (state) => {
       state.user = null;
       state.accessToken = null;
@@ -181,7 +181,7 @@ const authSlice = createSlice({
       } catch {}
     });
 
-    // ── Refresh Token ──────────────────────────────────────────────────────
+    //      Refresh Token            ─
     builder.addMatcher(
       authApi.endpoints.refreshToken.matchFulfilled,
       (state, action) => {
@@ -210,7 +210,7 @@ export const {
 
 export default authSlice.reducer;
 
-// ─── Selectors ────────────────────────────────────────────────────────────────
+//     Selectors  ─
 export const selectCurrentUser = (state: { auth: AuthState }) =>
   state.auth.user;
 export const selectIsAuthenticated = (state: { auth: AuthState }) =>

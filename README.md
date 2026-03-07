@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# QuickHire — Job Board Frontend
 
-## Getting Started
+A fully responsive job board web application built with **Next.js 16**, **TypeScript**, and **Tailwind CSS v4**. Includes a public-facing landing page, job listings, job detail pages, and a complete authentication flow.
 
-First, run the development server:
+---
+
+## ✨ Features
+
+- **Landing Page** — Hero, Explore Categories, Featured Companies, Featured Jobs, Latest Jobs, Start Posting CTA, Footer (fully mobile responsive)
+- **Jobs Page** — Search, filter by category / location / type, paginated listings
+- **Job Detail Page** — Full job description with an application form
+- **Auth Flow** — Sign Up → Email Verification → Sign In → Forgot / Reset Password
+- **Redux Toolkit + RTK Query** — Centralised state management with token refresh logic
+- **Dark / Light Theme** — via `next-themes`
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router) |
+| Language | TypeScript |
+| Styling | Tailwind CSS v4 |
+| State / Data | Redux Toolkit, RTK Query |
+| HTTP | Axios (with auto token refresh) |
+| UI Components | Radix UI, shadcn/ui, Framer Motion |
+| Icons | Lucide React, MUI Icons |
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+
+- npm / yarn / pnpm
+- Backend API running 
+
+### Installation
 
 ```bash
+# 1. Navigate to the project directory
+cd my-app
+
+# 2. Install dependencies
+npm install
+
+# 3. Copy the environment file and fill in values
+cp .env.example .env.local
+
+# 4. Start the development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🔐 Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create a `.env.local` file in the `my-app/` directory:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```env
+# Base URL of the backend API
+NEXT_PUBLIC_API_URL=http://localhost:4000/api/v1
+```

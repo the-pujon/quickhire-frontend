@@ -1,6 +1,6 @@
 import { baseApi } from "./baseApi";
 
-// ─── Types matching the backend exactly ──────────────────────────────────────
+//     Types matching the backend exactly
 
 export interface AuthUser {
   name: string;
@@ -107,7 +107,7 @@ interface GetUsersResponse {
   };
 }
 
-// ─── API endpoints matching backend routes ────────────────────────────────────
+//     API endpoints matching backend routes
 
 export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({

@@ -17,7 +17,7 @@ import {
   JobHeaderCard,
 } from "@/components/jobDetails";
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+//     Page
 
 export default function JobDetailPage({
   params,

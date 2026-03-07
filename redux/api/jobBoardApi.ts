@@ -1,6 +1,6 @@
 import { baseApi } from "./baseApi";
 
-// ─── Types ───────────────────────────────────────────────────────────────────
+//     Types     ─
 
 export interface JobListing {
   _id: string;
@@ -78,7 +78,7 @@ export interface ApplicationResponse {
   };
 }
 
-// ─── API ─────────────────────────────────────────────────────────────────────
+//     API
 
 export const jobBoardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
