@@ -1223,8 +1223,16 @@ function DashboardMock() {
 export function StartPostingCTA() {
   return (
     <>
+      {/*
+        ── Desktop (≥ 1280px) ──
+        The shape container uses left:124px + right:124px (no fixed width) so it
+        naturally adapts to any viewport ≥ 1280px.  The SVG scales with
+        preserveAspectRatio="none" so the diagonal cuts stretch proportionally.
+        The dashboard mock is anchored to right:0 so it always sits at the
+        right edge of the shape area regardless of viewport width.
+      */}
       <section
-        className="hidden lg:block w-full bg-white overflow-hidden"
+        className="hidden xl:block w-full bg-white"
         style={{ paddingTop: "72px", paddingBottom: "72px" }}
       >
         <div
@@ -1233,17 +1241,20 @@ export function StartPostingCTA() {
             margin: "0 auto",
             position: "relative",
             height: "414px",
+            overflow: "hidden",
           }}
         >
+          {/* Shape + content wrapper — fills the padded area */}
           <div
             style={{
               position: "absolute",
               left: "124px",
+              right: "124px",
               top: 0,
-              width: "1192px",
               height: "414px",
             }}
           >
+            {/* Blue diagonal shape */}
             <svg
               style={{
                 position: "absolute",
@@ -1259,6 +1270,7 @@ export function StartPostingCTA() {
               <path d={svgPaths.p30f7d480} fill="#4640DE" />
             </svg>
 
+            {/* CTA text */}
             <div
               style={{
                 position: "absolute",
@@ -1306,7 +1318,7 @@ export function StartPostingCTA() {
                   fontSize: "16px",
                   lineHeight: 1.6,
                   padding: "12px 24px",
-                  border: "none",
+                  border: "2px solid white",
                   cursor: "pointer",
                   display: "block",
                 }}
@@ -1315,14 +1327,15 @@ export function StartPostingCTA() {
               </button>
             </div>
 
+            {/* Dashboard mock — anchored to the right edge of the shape area */}
             <div
               style={{
                 position: "absolute",
-                left: "558px",
+                right: 0,
                 top: "68px",
                 width: "634px",
                 height: "346px",
-                boxShadow: "0 8px 40px rgba(0,0,0,0.22)",
+                boxShadow: "0 8px 48px rgba(0,0,0,0.24)",
                 overflow: "hidden",
               }}
             >
@@ -1332,8 +1345,8 @@ export function StartPostingCTA() {
         </div>
       </section>
 
-      {/* ── Mobile / Tablet (< 1024px) ── */}
-      <section className="lg:hidden relative w-full overflow-hidden">
+      {/* ── Mobile / Tablet (< 1280px) ── */}
+      <section className="xl:hidden relative w-full overflow-hidden">
         {/* Clipped blue background — diagonal cuts at top-left and bottom-right */}
         <div
           className="absolute inset-0 z-0"

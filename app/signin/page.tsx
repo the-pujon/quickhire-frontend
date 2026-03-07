@@ -63,10 +63,22 @@ export default function SignInPage() {
     {},
   );
 
-  function fillDemo() {
-    setEmail("user@demo.com");
-    setPassword("Demo@12345");
+  async function handleDemoLogin() {
+    const demoEmail = "pujondas1234@gmail.com";
+    const demoPassword = "QN7$ED#buYEVmpr";
+    setEmail(demoEmail);
+    setPassword(demoPassword);
     setErrors({});
+    try {
+      await login({ email: demoEmail, password: demoPassword }).unwrap();
+      toast.success("Welcome! You are now signed in with the demo account.");
+      router.push("/");
+    } catch (err: unknown) {
+      const msg =
+        (err as { data?: { message?: string } })?.data?.message ||
+        "Could not sign in with demo account. Please try again.";
+      toast.error(msg);
+    }
   }
 
   function validate() {
@@ -133,19 +145,20 @@ export default function SignInPage() {
               </span>
               <div>
                 <p className="text-[12px] font-semibold text-[#25324B] leading-none mb-0.5">
-                  Try demo account
+                  Just want to explore? 👇
                 </p>
                 <p className="text-[11px] text-[#8C96AC]">
-                  user@demo.com · Demo@12345
+                  Click the button — no sign up needed!
                 </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={fillDemo}
-              className="shrink-0 px-3 py-1.5 bg-[#4640DE] hover:bg-[#3530C9] text-white text-[12px] font-semibold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4640DE] focus-visible:ring-offset-2"
+              onClick={handleDemoLogin}
+              disabled={isLoading}
+              className="shrink-0 px-3 py-1.5 bg-[#4640DE] hover:bg-[#3530C9] disabled:opacity-60 disabled:cursor-not-allowed text-white text-[12px] font-semibold rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4640DE] focus-visible:ring-offset-2"
             >
-              Fill in
+              {isLoading ? "Signing in…" : "🚀 Demo Login"}
             </button>
           </div>
 

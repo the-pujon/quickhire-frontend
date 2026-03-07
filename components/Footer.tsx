@@ -171,7 +171,7 @@ export function Footer() {
           Trick: wrap About+Resources in `lg:contents` so they become separate
           grid columns at desktop but a 2-col sub-grid on mobile.
         */}
-        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr_1fr_2fr] lg:gap-x-12 gap-y-10 mb-12 lg:mb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr_1fr_2fr] lg:gap-x-20 gap-y-10 mb-12 lg:mb-14">
           {/* ── 1. Brand ── */}
           <div>
             <Link
@@ -307,7 +307,7 @@ export function Footer() {
             <h3 className="font-['Epilogue',sans-serif] font-semibold text-white text-[16px] mb-3">
               Get job notifications
             </h3>
-            <p className="font-['Epilogue',sans-serif] text-white/50 text-[15px] leading-[1.6] mb-5">
+            <p className="font-['Epilogue',sans-serif] text-white/50 text-[15px] leading-[1.6] mb-5 max-w-[260px]">
               The latest job news, articles, sent to your inbox weekly.
             </p>
             <NewsletterForm />
